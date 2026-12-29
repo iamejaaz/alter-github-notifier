@@ -463,4 +463,23 @@ export const scenarios = [
       context.step('site access allowed again: the count is back within seconds');
     },
   },
+
+  {
+    name: 'first check and a request that never answers',
+    async run(context) {
+      const { github } = context;
+      github.state.web = 'hang';
+      const session = await context.open();
+
+      let badge = await session.waitBadge((value) => value.text === '\u2026' && value.color === GREY);
+      assert.deepEqual([badge.status, badge.text, badge.color, badge.title], [null, '\u2026', GREY, 'Checking GitHub notifications']);
+      context.step('fresh install, first check still running: badge "\u2026" grey, tooltip "Checking GitHub notifications"');
+
+      badge = await session.waitBadge((value) => value.status !== null, { timeout: 40_000, interval: 500 });
+      assert.deepEqual([badge.status, badge.text, badge.color, badge.title], ['offline', 'off', GREY, 'Offline. Cannot reach GitHub.']);
+      const waited = badge.state.checkedAt - checks(github)[0].at;
+      assert.ok(waited > 15_000 && waited < 35_000, `gave up after ${waited} ms`);
+      context.step(`GitHub never answered: the request was given up after ${(waited / 1000).toFixed(0)}s and the badge shows "off", not zero`);
+    },
+  },
 ];
