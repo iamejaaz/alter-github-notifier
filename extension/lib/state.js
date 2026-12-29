@@ -13,7 +13,6 @@ export const INITIAL_STATE = Object.freeze({
   checkedAt: 0,
   failures: 0,
   nextCheckAt: 0,
-  via: null,
   httpStatus: null,
   reason: null,
 });
@@ -39,8 +38,7 @@ export function reduce(previous, result, startedAt, now) {
         atLeast: result.atLeast,
         countAt: now,
         failures: 0,
-        via: result.via,
-        nextCheckAt: startedAt + clamp(result.pollMs ?? POLL_MS, POLL_MS, MAX_WAIT_MS),
+        nextCheckAt: startedAt + POLL_MS,
       };
     case 'signedOut':
       return { ...base, status: 'signedOut', count: null, failures: 0, nextCheckAt: startedAt + POLL_MS };
@@ -65,15 +63,6 @@ export function reduce(previous, result, startedAt, now) {
         status: 'rateLimited',
         failures,
         nextCheckAt: now + clamp(result.retryAfterMs ?? backoffMs(failures), POLL_MS, MAX_WAIT_MS),
-      };
-    case 'tokenInvalid':
-      return {
-        ...base,
-        status: 'tokenInvalid',
-        count: null,
-        failures,
-        httpStatus: result.httpStatus ?? null,
-        nextCheckAt: now + backoffMs(failures),
       };
     default:
       return {

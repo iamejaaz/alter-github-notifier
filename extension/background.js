@@ -1,4 +1,3 @@
-import { checkApi } from './lib/api.js';
 import { badgeFor, COLORS } from './lib/badge.js';
 import { INITIAL_STATE, POLL_MS, gapMs, isDue, reduce } from './lib/state.js';
 import { openLogin, openNotifications, tabActivated, tabRemoved, tabUpdated } from './lib/tabs.js';
@@ -31,28 +30,24 @@ async function ensureAlarm() {
   }
 }
 
-async function runCheck(forced, reset) {
-  if (reset) await chrome.storage.local.set({ state: INITIAL_STATE });
+async function runCheck(forced) {
   const state = await loadState();
   const due = isDue(state, Date.now(), forced);
   if (due && forced) await new Promise((resolve) => setTimeout(resolve, gapMs(state, Date.now())));
   if (forced) forcedWaiting = false;
-  if (!due) return state;
+  if (!due) return;
 
   const startedAt = Date.now();
-  const { token } = await chrome.storage.local.get('token');
-  const result = token ? await checkApi(token) : await checkWeb();
-  const next = reduce(state, result, startedAt, Date.now());
+  const next = reduce(state, await checkWeb(), startedAt, Date.now());
   await chrome.storage.local.set({ state: next });
   await render(next);
   await chrome.alarms.create(POLL_ALARM, { when: next.nextCheckAt, periodInMinutes: POLL_MINUTES });
-  return next;
 }
 
-function check(forced, reset = false) {
-  if (forced && forcedWaiting && !reset) return queue;
+function check(forced) {
+  if (forced && forcedWaiting) return queue;
   if (forced) forcedWaiting = true;
-  const run = queue.then(() => runCheck(forced, reset));
+  const run = queue.then(() => runCheck(forced));
   queue = run.catch(() => {
     forcedWaiting = false;
   });
@@ -86,16 +81,6 @@ chrome.tabs.onActivated.addListener(async (active) => {
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (await tabRemoved(tabId)) await check(true);
-});
-
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.token) check(true, true);
-});
-
-chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.id !== chrome.runtime.id || message?.type !== 'check') return false;
-  check(true).then(respond, () => respond(null));
-  return true;
 });
 
 ensureAlarm()

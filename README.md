@@ -33,14 +33,14 @@ If a notifications tab is already open, a click goes to that tab and reloads it 
 ## When the count updates
 
 - Once a minute.
-- Right away when the browser starts, when you click the icon, when you open, leave or close a notifications tab, and when you open an issue, pull request, discussion, commit or release page (GitHub marks its notification as read then).
+- Right away when the browser starts, when you click the icon, and when you open, leave or close a notifications tab.
 - After a failed check it tries again in 30 seconds, then waits longer each time (up to 30 minutes) while GitHub keeps failing. If GitHub answers with a wait time, that time is used.
 
 ## How it reads the count
 
-It asks GitHub for `https://github.com/notifications?query=is%3Aunread`, the same page you see, with your browser's sign-in cookies. The number next to **Inbox** in the sidebar is the unread count. If that is missing it uses "Select all N notifications", then the paginator total. It stops downloading as soon as it has the number, which on a real page is after about a fifth of it.
+It asks GitHub for `https://github.com/notifications?query=is%3Aunread`, the same page you see, with your browser's sign-in cookies. The number next to **Inbox** in the sidebar is the unread count. If that is missing it uses the number in "Select all N notifications". Zero (no badge) is shown only when GitHub's page says the list is empty. It stops downloading as soon as it has the number, which on a real page is after about a fifth of it.
 
-GitHub can change that page at any time. If the count can no longer be read, the badge shows `?` and the options page shows the reason.
+GitHub can change that page at any time. If the count can no longer be read, the badge shows `?`, its tooltip says why, and the extension needs an update.
 
 ## Permissions
 
@@ -48,7 +48,7 @@ GitHub can change that page at any time. If the count can no longer be read, the
 | --- | --- |
 | `alarms` | To wake up once a minute. The browser stops the extension's worker between checks. |
 | `storage` | To keep the last count and the time of the next check while the worker is stopped. Stays in this browser. |
-| Site access: `https://github.com/*` | To read the notifications page with your sign-in, to find an already open notifications or sign-in tab, and to notice when you open a thread. |
+| Site access: `https://github.com/*` | To read the notifications page with your sign-in, and to find an already open notifications or sign-in tab. |
 
 The browser grants site access for a whole site, not for one path, so it shows `github.com`. The only GitHub address the extension ever requests is `/notifications?query=is%3Aunread`.
 
@@ -56,17 +56,9 @@ It does not ask for the `tabs` permission, your browsing history or any other si
 
 ## Privacy
 
-- It talks only to `github.com/notifications`. With the optional token it also talks to `api.github.com/notifications`.
+- It talks only to `github.com/notifications`.
 - It keeps only the unread count, check times and the ids of your open notifications tabs. It never stores notification titles, repository names or addresses of pages you visit.
 - No analytics, no tracking, no remote code, no third party code. The extension is plain JavaScript with no build step.
-
-## Optional token
-
-You do not need one. It is a fallback in case GitHub changes its page and the badge stays on `?`.
-
-Open the extension's **Options**, create a classic personal access token with only the `notifications` scope, and save it. The count then comes from `GET https://api.github.com/notifications`. The token is kept only in this browser's extension storage and is sent only to `api.github.com`. **Remove token** goes back to the normal way.
-
-GitHub's notifications API accepts classic tokens only, not fine-grained ones.
 
 ## Development
 

@@ -2,7 +2,6 @@ import { LOGIN_URL, NOTIFICATIONS_URL } from './web.js';
 
 const NOTIFICATIONS_MATCH = 'https://github.com/notifications*';
 const LOGIN_MATCH = 'https://github.com/login*';
-const THREAD_PATH = /^\/[^/]+\/[^/]+\/(?:issues|pull|discussions|commit|releases)\/[^/]+/;
 const EMPTY = Object.freeze({ notifications: [], viewing: {} });
 
 let cache = null;
@@ -43,10 +42,6 @@ function githubPath(url) {
 
 export function isNotificationsUrl(url) {
   return githubPath(url) === '/notifications';
-}
-
-export function isThreadUrl(url) {
-  return THREAD_PATH.test(githubPath(url) ?? '');
 }
 
 async function focusOne(tabs, clickedTab) {
@@ -102,7 +97,7 @@ export function tabUpdated(tabId, change, tab) {
       return true;
     }
 
-    return settled && isThreadUrl(tab.url);
+    return false;
   });
 }
 

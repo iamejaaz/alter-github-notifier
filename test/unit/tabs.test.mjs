@@ -65,15 +65,6 @@ test('which URLs are the notifications inbox', () => {
   }
 });
 
-test('which URLs are threads that mark a notification as read', () => {
-  for (const path of ['example-org/widgets/pull/101', 'example-org/widgets/issues/7', 'example-org/widgets/pull/101/files', 'example-org/widgets/discussions/3', 'example-org/widgets/commit/abc123', 'example-org/widgets/releases/tag/v1']) {
-    assert.equal(tabs.isThreadUrl(`https://github.com/${path}`), true, path);
-  }
-  for (const url of ['https://github.com/example-org/widgets', 'https://github.com/example-org/widgets/pulls', 'https://github.com/example-org/widgets/issues', 'https://github.com/pulls', INBOX, 'https://example.com/a/b/pull/1', undefined]) {
-    assert.equal(tabs.isThreadUrl(url), false, String(url));
-  }
-});
-
 test('loading the inbox asks for a check once the page has settled', async () => {
   assert.equal(await tabs.tabUpdated(1, { status: 'loading', url: INBOX }, { url: INBOX, status: 'loading', active: true, windowId: 1 }), false);
   assert.equal(await tabs.tabUpdated(1, ...loaded(INBOX)), true);
@@ -97,12 +88,12 @@ test('leaving the inbox for another site asks for a check', async () => {
   assert.equal(await tabs.tabUpdated(1, { status: 'complete' }, { status: 'complete', active: true, windowId: 1 }), true);
 });
 
-test('a thread page asks for a check, other pages do not', async () => {
-  assert.equal(await tabs.tabUpdated(2, ...loaded(THREAD)), true);
+test('pages that are not the inbox do not ask for a check', async () => {
+  assert.equal(await tabs.tabUpdated(2, ...loaded(THREAD)), false);
   assert.equal(await tabs.tabUpdated(2, ...loaded('https://github.com/example-org/widgets')), false);
   assert.equal(await tabs.tabUpdated(2, ...loaded('https://example.com/')), false);
   assert.equal(await tabs.tabUpdated(2, { status: 'complete' }, { status: 'complete', active: true, windowId: 1 }), false);
-  assert.equal(await tabs.tabUpdated(2, { title: 'x' }, { url: THREAD, status: 'complete', active: true, windowId: 1 }), false);
+  assert.equal(await tabs.tabUpdated(2, { title: 'x' }, { url: INBOX, status: 'complete', active: false, windowId: 1 }), false);
 });
 
 test('switching away from the inbox asks for a check, other tab switches do not', async () => {

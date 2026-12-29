@@ -1,6 +1,5 @@
-import fs from 'node:fs';
 import { startFakeGitHub } from '../fake-github.mjs';
-import { OUTPUT, browsers, newProfile, open, removeProfile } from './harness.mjs';
+import { browsers, newProfile, open, removeProfile } from './harness.mjs';
 import { scenarios } from './scenarios.mjs';
 
 const only = process.env.ONLY ? process.env.ONLY.split('|') : null;
@@ -42,7 +41,6 @@ async function runBrowser(browser) {
   return results;
 }
 
-fs.mkdirSync(OUTPUT, { recursive: true });
 const found = browsers();
 if (found.length === 0) {
   console.error('No browser found. Set CHROME_PATH or BRAVE_PATH.');

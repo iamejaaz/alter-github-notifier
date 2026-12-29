@@ -4,11 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { badgeFor } from '../../extension/lib/badge.js';
 import { chromiumPath } from '../../tools/browser.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const EXTENSION = path.resolve(HERE, '../../extension');
-export const OUTPUT = path.join(HERE, 'output');
 const BRAVE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
 
 export function browsers() {
@@ -54,7 +54,7 @@ export async function open(browser, github, profile, { live = false } = {}) {
   ];
   if (!live) {
     args.push(
-      `--host-resolver-rules=MAP github.com 127.0.0.1:${github.port}, MAP api.github.com 127.0.0.1:${github.port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
+      `--host-resolver-rules=MAP github.com 127.0.0.1:${github.port}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`,
       '--ignore-certificate-errors',
     );
   }
@@ -69,7 +69,7 @@ export async function open(browser, github, profile, { live = false } = {}) {
   const cdp = await context.browser().newBrowserCDPSession();
 
   const control = context.pages()[0] ?? (await context.newPage());
-  await control.goto(`chrome-extension://${id}/options.html`);
+  await control.goto(`chrome-extension://${id}/manifest.json`);
   const workerCdp = await context.newCDPSession(control);
   let versions = [];
   workerCdp.on('ServiceWorker.workerVersionUpdated', (event) => {
@@ -82,26 +82,38 @@ export async function open(browser, github, profile, { live = false } = {}) {
     control,
     id,
 
-    badge() {
-      return control.evaluate(async () => {
-        const { state } = await chrome.storage.local.get('state');
-        const color = await chrome.action.getBadgeBackgroundColor({});
-        return {
-          text: await chrome.action.getBadgeText({}),
-          title: await chrome.action.getTitle({}),
-          color: '#' + color.slice(0, 3).map((part) => part.toString(16).padStart(2, '0')).join(''),
-          status: state?.status ?? null,
-          state: state ?? null,
-        };
-      });
+    async badge() {
+      const deadline = Date.now() + 1500;
+      for (;;) {
+        const shown = await control.evaluate(async () => {
+          const { state } = await chrome.storage.local.get('state');
+          const color = await chrome.action.getBadgeBackgroundColor({});
+          return {
+            text: await chrome.action.getBadgeText({}),
+            title: await chrome.action.getTitle({}),
+            color: '#' + color.slice(0, 3).map((part) => part.toString(16).padStart(2, '0')).join(''),
+            status: state?.status ?? null,
+            state: state ?? null,
+          };
+        });
+        const drawn = !shown.state || shown.text === badgeFor(shown.state, Date.now()).text;
+        if (drawn || Date.now() > deadline) return shown;
+        await sleep(25);
+      }
     },
 
     waitBadge(accept, options = {}) {
       return waitFor(() => session.badge(), accept, { what: 'badge', ...options });
     },
 
-    checkNow() {
-      return control.evaluate(() => chrome.runtime.sendMessage({ type: 'check' }));
+    async pollNow() {
+      const before = (await session.badge()).state?.checkedAt ?? 0;
+      await control.evaluate(async () => {
+        const { state } = await chrome.storage.local.get('state');
+        await chrome.storage.local.set({ state: { ...state, nextCheckAt: 0 } });
+        await chrome.alarms.create('poll', { when: Date.now(), periodInMinutes: 1 });
+      });
+      await session.waitBadge((badge) => (badge.state?.checkedAt ?? 0) > before, { what: 'the poll' });
     },
 
     async storage(area, key) {

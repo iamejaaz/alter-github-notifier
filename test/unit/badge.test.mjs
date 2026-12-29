@@ -70,16 +70,11 @@ test('unreadable page is unknown, never zero', () => {
   const shown = badge({ status: 'unreadable', failures: 1 });
   assert.equal(shown.text, '?');
   assert.match(shown.title, /^Cannot read the count from GitHub\./);
-});
-
-test('refused token', () => {
-  const shown = badge({ status: 'tokenInvalid', httpStatus: 401 });
-  assert.deepEqual([shown.text, shown.color], ['!', COLORS.attention]);
-  assert.match(shown.title, /^GitHub refused the access token \(HTTP 401\)/);
+  assert.match(badge({ status: 'unreadable', failures: 1, reason: 'no-inbox-link' }).title, /^Cannot read the count from GitHub \(no-inbox-link\)\./);
 });
 
 test('every state has a tooltip and a badge of at most four characters', () => {
-  for (const status of ['unknown', 'ok', 'signedOut', 'offline', 'rateLimited', 'error', 'unreadable', 'tokenInvalid', 'future']) {
+  for (const status of ['unknown', 'ok', 'signedOut', 'offline', 'rateLimited', 'error', 'unreadable', 'future']) {
     const shown = badge({ status, count: status === 'ok' ? 3 : null, failures: 2 });
     assert.ok(shown.title.length > 0);
     assert.ok(shown.text.length <= 4);

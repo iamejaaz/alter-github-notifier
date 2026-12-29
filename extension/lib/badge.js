@@ -43,12 +43,6 @@ export function badgeFor(state, now, formatTime = clock) {
       return { text: '', color: COLORS.muted, title: 'Checking GitHub notifications' };
     case 'signedOut':
       return { text: '!', color: COLORS.attention, title: 'Signed out of GitHub. Click to sign in.' };
-    case 'tokenInvalid':
-      return {
-        text: '!',
-        color: COLORS.attention,
-        title: `GitHub refused the access token (HTTP ${state.httpStatus}). Fix or remove it in the extension options.`,
-      };
     case 'offline':
       return {
         text: 'off',
@@ -71,7 +65,7 @@ export function badgeFor(state, now, formatTime = clock) {
       return {
         text: '?',
         color: COLORS.muted,
-        title: 'Cannot read the count from GitHub. Its page may have changed. Click to open your notifications.',
+        title: `Cannot read the count from GitHub${state.reason ? ` (${state.reason})` : ''}. Its page may have changed. Click to open your notifications.`,
       };
   }
 }

@@ -15,24 +15,16 @@ import {
 } from '../../extension/lib/state.js';
 
 const T = 1_800_000_000_000;
-const ok = (count, at = T) => reduce(INITIAL_STATE, { kind: 'count', count, atLeast: false, via: 'inbox' }, at, at + 400);
+const ok = (count, at = T) => reduce(INITIAL_STATE, { kind: 'count', count, atLeast: false }, at, at + 400);
 
 test('a count resets failures and schedules the next poll one minute after the request started', () => {
   const failed = reduce(ok(3), { kind: 'offline' }, T + 60_000, T + 60_100);
-  const next = reduce(failed, { kind: 'count', count: 5, atLeast: false, via: 'inbox' }, T + 90_000, T + 90_700);
+  const next = reduce(failed, { kind: 'count', count: 5, atLeast: false }, T + 90_000, T + 90_700);
   assert.equal(next.status, 'ok');
   assert.equal(next.count, 5);
   assert.equal(next.failures, 0);
   assert.equal(next.countAt, T + 90_700);
   assert.equal(next.nextCheckAt, T + 90_000 + POLL_MS);
-});
-
-test('the poll interval GitHub asks for is obeyed, never below one minute, never above one hour', () => {
-  const at = (pollMs) => reduce(INITIAL_STATE, { kind: 'count', count: 1, atLeast: false, via: 'api', pollMs }, T, T).nextCheckAt - T;
-  assert.equal(at(120_000), 120_000);
-  assert.equal(at(5_000), POLL_MS);
-  assert.equal(at(null), POLL_MS);
-  assert.equal(at(24 * 3_600_000), MAX_WAIT_MS);
 });
 
 test('signed out forgets the count and keeps polling every minute', () => {
@@ -79,11 +71,6 @@ test('unreadable drops the count and backs off', () => {
   const fifth = [2, 3, 4, 5].reduce((state) => reduce(state, { kind: 'unreadable' }, T, T), first);
   assert.equal(fifth.nextCheckAt - T, 16 * POLL_MS);
   assert.equal(backoffMs(50), MAX_BACKOFF_MS);
-});
-
-test('a refused token drops the count and keeps the HTTP status', () => {
-  const next = reduce(ok(9), { kind: 'tokenInvalid', httpStatus: 401 }, T, T);
-  assert.deepEqual([next.status, next.count, next.httpStatus], ['tokenInvalid', null, 401]);
 });
 
 test('an unknown result kind is treated as unreadable', () => {

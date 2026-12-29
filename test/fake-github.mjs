@@ -7,7 +7,6 @@ import * as pages from './pages.mjs';
 
 const CERT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'certs');
 const SESSION = ['user_session', '__Host-user_session_same_site'];
-export const API_TOKEN = 'test-token-not-real';
 
 function certificate() {
   const key = path.join(CERT_DIR, 'key.pem');
@@ -16,7 +15,7 @@ function certificate() {
     fs.mkdirSync(CERT_DIR, { recursive: true });
     execFileSync(
       'openssl',
-      ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '3650', '-subj', '/CN=github.com', '-addext', 'subjectAltName=DNS:github.com,DNS:api.github.com'],
+      ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '3650', '-subj', '/CN=github.com', '-addext', 'subjectAltName=DNS:github.com'],
       { stdio: 'ignore' },
     );
   }
@@ -48,9 +47,6 @@ export async function startFakeGitHub() {
     web: 'normal',
     retryAfter: null,
     padding: 30_000,
-    api: 'normal',
-    pollInterval: 60,
-    rateLimitReset: null,
   };
   const requests = [];
   const sockets = new Set();
@@ -90,7 +86,7 @@ export async function startFakeGitHub() {
       return html(response, pages.otherPage(`Page ${url.pathname}`), signedIn ? 200 : 404);
     }
 
-    requests.push({ host: 'github.com', at: Date.now(), signedIn, query: url.search, mode: state.web });
+    requests.push({ at: Date.now(), signedIn, query: url.search, mode: state.web });
     if (state.web === 'hang') return;
     if (state.web === 'rateLimited') {
       const headers = state.retryAfter === null ? {} : { 'retry-after': String(state.retryAfter) };
@@ -120,56 +116,9 @@ export async function startFakeGitHub() {
     pump();
   }
 
-  function api(request, response, url) {
-    const authorized = request.headers.authorization === `Bearer ${API_TOKEN}`;
-    requests.push({
-      host: 'api.github.com',
-      at: Date.now(),
-      authorized,
-      query: url.search,
-      mode: state.api,
-      hasCookies: Boolean(request.headers.cookie),
-      ifModifiedSince: request.headers['if-modified-since'] ?? null,
-    });
-    const cors = {
-      'access-control-allow-origin': '*',
-      'access-control-expose-headers': 'ETag, Link, Location, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-Poll-Interval',
-    };
-    if (request.method === 'OPTIONS') {
-      requests.pop();
-      return send(response, 204, {
-        ...cors,
-        'access-control-allow-headers': 'Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, Accept, X-GitHub-Api-Version',
-        'access-control-allow-methods': 'GET, POST, PATCH, PUT, DELETE',
-        'access-control-max-age': '86400',
-      });
-    }
-    const json = (status, body, headers = {}) =>
-      send(response, status, { 'content-type': 'application/json; charset=utf-8', ...cors, ...headers }, JSON.stringify(body));
-
-    if (url.pathname !== '/notifications') return json(404, { message: 'Not Found' });
-    if (state.api === 'serverError') return json(502, { message: 'Server Error' });
-    if (state.api === 'rateLimited') {
-      const reset = String(state.rateLimitReset ?? Math.ceil(Date.now() / 1000) + 120);
-      return json(403, { message: 'API rate limit exceeded' }, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': reset });
-    }
-    if (!authorized) return json(401, { message: 'Bad credentials' });
-    if (state.api === 'forbidden') return json(403, { message: 'Resource not accessible by personal access token' });
-
-    const headers = { 'x-poll-interval': String(state.pollInterval), 'last-modified': new Date().toUTCString() };
-    if (state.unread > 1) {
-      const base = 'https://api.github.com/notifications?per_page=1&page=';
-      headers.link = `<${base}2>; rel="next", <${base}${state.unread}>; rel="last"`;
-    }
-    const items = state.unread === 0 ? [] : [{ id: '1', unread: true, subject: { title: 'Example thread', type: 'PullRequest' }, repository: { full_name: 'example-org/widgets' } }];
-    return json(200, items, headers);
-  }
-
   function handler(request, response) {
     const host = (request.headers.host ?? '').split(':')[0];
-    const url = new URL(request.url, `https://${host}`);
-    if (host === 'api.github.com') return api(request, response, url);
-    return web(request, response, url);
+    web(request, response, new URL(request.url, `https://${host}`));
   }
 
   async function listen() {
