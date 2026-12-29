@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Notifications</title>
+  <meta name="route-pattern" content="/notifications(.:format)" data-turbo-transient>
+  <meta name="user-login" content="octo-example">
+  <meta name="viewport" content="width=device-width">
+  <style>body{font:14px system-ui;margin:0}.side{float:left;width:240px;padding:16px}.main{margin-left:272px;padding:16px}li{list-style:none}</style>
+</head>
+<body class="logged-in env-production">
+  <div class="side">
+    <nav aria-label="Notifications">
+      <ul class="ActionListWrap">
+      <li class="ActionListItem ActionListItem--navActive">
+        <a id="item-inbox" href="/notifications" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Inbox
+              <span class="count text-normal">0</span>
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-saved" href="/notifications?query=is%3Asaved" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Saved
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-done" href="/notifications?query=is%3Adone" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Done
+            </div>
+          </span>
+        </a>
+      </li>
+      </ul>
+      <ul class="js-notification-mobile-filters ActionListWrap">
+      <li class="ActionListItem">
+        <a id="item-assigned" href="/notifications?query=reason%3Aassign" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Assigned
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-participating" href="/notifications?query=reason%3Aparticipating" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Participating
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-review-requested" href="/notifications?query=reason%3Areview-requested" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Review requested
+            </div>
+          </span>
+        </a>
+      </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="blankslate js-notifications-blankslate">
+      <h3 class="blankslate-heading">All caught up!</h3>
+      <p>Take a break, write some code, do what you do best.</p>
+    </div>
+  </div>
+</body>
+</html>

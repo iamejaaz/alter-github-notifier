@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Notifications</title>
+  <meta name="route-pattern" content="/notifications(.:format)" data-turbo-transient>
+  <meta name="user-login" content="octo-example">
+  <meta name="viewport" content="width=device-width">
+  <style>body{font:14px system-ui;margin:0}.side{float:left;width:240px;padding:16px}.main{margin-left:272px;padding:16px}li{list-style:none}</style>
+</head>
+<body class="logged-in env-production">
+  <div class="side">
+    <nav aria-label="Notifications">
+      <ul class="ActionListWrap">
+      <li class="ActionListItem ActionListItem--navActive">
+        <a id="item-inbox" href="/notifications" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Inbox
+              <span class="count text-normal">5,000+</span>
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-saved" href="/notifications?query=is%3Asaved" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Saved
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-done" href="/notifications?query=is%3Adone" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Done
+            </div>
+          </span>
+        </a>
+      </li>
+      </ul>
+      <ul class="js-notification-mobile-filters ActionListWrap">
+      <li class="ActionListItem">
+        <a id="item-assigned" href="/notifications?query=reason%3Aassign" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Assigned
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-participating" href="/notifications?query=reason%3Aparticipating" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Participating
+              <span class="count text-normal">3</span>
+            </div>
+          </span>
+        </a>
+      </li>
+      <li class="ActionListItem">
+        <a id="item-review-requested" href="/notifications?query=reason%3Areview-requested" class="ActionListContent ActionListContent--visual16">
+          <span class="ActionListItem-visual ActionListItem-visual--leading"><svg aria-hidden="true" height="16" width="16"></svg></span>
+          <span class="ActionListItem-label">
+            <div class="d-flex flex-justify-between">
+              Review requested
+            </div>
+          </span>
+        </a>
+      </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="js-check-all-container">
+      <div class="Box-header d-flex">
+        <span class="js-count-selected-text">0</span> selected
+        <button type="button" class="d-none d-sm-block js-notifications-mark-all tmp-ml-3 btn-link f6">Select all 5,000+ notifications</button>
+      </div>
+      <div class="js-notifications-group Box">
+        <ul>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example0">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/100">
+            <p class="markdown-title">Fix flaky date parsing in the importer</p>
+            <span class="f6">example-org/widgets #100</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+1</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example1">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/101">
+            <p class="markdown-title">Add retry to the upload worker</p>
+            <span class="f6">example-org/gadgets #101</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+2</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example2">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/102">
+            <p class="markdown-title">Docs: explain the sandbox flag</p>
+            <span class="f6">sample-labs/toolkit #102</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+3</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example3">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/103">
+            <p class="markdown-title">Bump lint rules to the 2026 preset</p>
+            <span class="f6">example-org/widgets #103</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+4</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example4">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/104">
+            <p class="markdown-title">Crash when the config file is empty</p>
+            <span class="f6">example-org/gadgets #104</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+5</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example5">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/105">
+            <p class="markdown-title">Fix flaky date parsing in the importer</p>
+            <span class="f6">sample-labs/toolkit #105</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+6</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example6">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/106">
+            <p class="markdown-title">Add retry to the upload worker</p>
+            <span class="f6">example-org/widgets #106</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+7</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example7">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/107">
+            <p class="markdown-title">Docs: explain the sandbox flag</p>
+            <span class="f6">example-org/gadgets #107</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+8</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example8">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/108">
+            <p class="markdown-title">Bump lint rules to the 2026 preset</p>
+            <span class="f6">sample-labs/toolkit #108</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+9</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example9">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/109">
+            <p class="markdown-title">Crash when the config file is empty</p>
+            <span class="f6">example-org/widgets #109</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+1</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example10">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/110">
+            <p class="markdown-title">Fix flaky date parsing in the importer</p>
+            <span class="f6">example-org/gadgets #110</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+2</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example11">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/111">
+            <p class="markdown-title">Add retry to the upload worker</p>
+            <span class="f6">sample-labs/toolkit #111</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+3</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example12">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/112">
+            <p class="markdown-title">Docs: explain the sandbox flag</p>
+            <span class="f6">example-org/widgets #112</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+4</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example13">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/113">
+            <p class="markdown-title">Bump lint rules to the 2026 preset</p>
+            <span class="f6">example-org/gadgets #113</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+5</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example14">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/114">
+            <p class="markdown-title">Crash when the config file is empty</p>
+            <span class="f6">sample-labs/toolkit #114</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+6</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example15">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/115">
+            <p class="markdown-title">Fix flaky date parsing in the importer</p>
+            <span class="f6">example-org/widgets #115</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+7</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example16">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/116">
+            <p class="markdown-title">Add retry to the upload worker</p>
+            <span class="f6">example-org/gadgets #116</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+8</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example17">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/117">
+            <p class="markdown-title">Docs: explain the sandbox flag</p>
+            <span class="f6">sample-labs/toolkit #117</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+9</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example18">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/118">
+            <p class="markdown-title">Bump lint rules to the 2026 preset</p>
+            <span class="f6">example-org/widgets #118</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+1</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example19">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/119">
+            <p class="markdown-title">Crash when the config file is empty</p>
+            <span class="f6">example-org/gadgets #119</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+2</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example20">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/120">
+            <p class="markdown-title">Fix flaky date parsing in the importer</p>
+            <span class="f6">sample-labs/toolkit #120</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+3</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example21">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/121">
+            <p class="markdown-title">Add retry to the upload worker</p>
+            <span class="f6">example-org/widgets #121</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+4</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example22">
+          <a class="notification-list-item-link" href="/example-org/gadgets/pull/122">
+            <p class="markdown-title">Docs: explain the sandbox flag</p>
+            <span class="f6">example-org/gadgets #122</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+5</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example23">
+          <a class="notification-list-item-link" href="/sample-labs/toolkit/pull/123">
+            <p class="markdown-title">Bump lint rules to the 2026 preset</p>
+            <span class="f6">sample-labs/toolkit #123</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+6</span>
+          <template></template>
+        </li>
+        <li class="notifications-list-item d-flex flex-items-center notification-unread js-notifications-list-item" data-notification-id="NT_example24">
+          <a class="notification-list-item-link" href="/example-org/widgets/pull/124">
+            <p class="markdown-title">Crash when the config file is empty</p>
+            <span class="f6">example-org/widgets #124</span>
+          </a>
+          <span class="f6 mr-2 px-2 flex-shrink-0">+7</span>
+          <template></template>
+        </li>
+        </ul>
+        <div class="Box-footer mt-0 p-2 js-notifications-group-view-all">
+          <a class="d-block width-full color-bg-default text-center h6" href="/notifications?query=is%3Aunread+repo%3Aexample-org/widgets">View all 5000 notifications</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

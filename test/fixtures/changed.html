@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <title>Notifications</title>
+  <meta name="route-pattern" content="/notifications(.:format)" data-turbo-transient>
+  <meta name="user-login" content="octo-example">
+  <meta name="viewport" content="width=device-width">
+  <style>body{font:14px system-ui;margin:0}.side{float:left;width:240px;padding:16px}.main{margin-left:272px;padding:16px}li{list-style:none}</style>
+</head>
+<body class="logged-in env-production">
+  <react-app app-name="inbox-next">
+    <script type="application/json" data-target="react-app.embeddedData">{"payload":{"view":"inbox","threads":[{"id":"NT_example1","subject":"Fix flaky date parsing in the importer"}]}}</script>
+    <div data-target="react-app.reactRoot"><h1>Inbox</h1><ul><li class="thread-row">Fix flaky date parsing in the importer</li></ul></div>
+  </react-app>
+</body>
+</html>

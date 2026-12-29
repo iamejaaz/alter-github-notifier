@@ -1,0 +1,77 @@
+import { isGrace } from './state.js';
+
+export const COLORS = Object.freeze({
+  count: '#0969da',
+  attention: '#9a6700',
+  muted: '#6e7781',
+  text: '#ffffff',
+});
+
+function clock(time) {
+  return new Date(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function shortCount(count, atLeast) {
+  if (count > 9999) return `${Math.min(99, Math.floor(count / 1000))}k+`;
+  return atLeast && count < 1000 ? `${count}+` : String(count);
+}
+
+function countSentence(count, atLeast) {
+  if (count === 0 && !atLeast) return 'No unread GitHub notifications';
+  const number = count.toLocaleString('en-US');
+  if (atLeast) return `More than ${number} unread GitHub notifications`;
+  return `${number} unread GitHub notification${count === 1 ? '' : 's'}`;
+}
+
+function lastKnown(state, formatTime) {
+  if (state.count === null) return '';
+  const number = state.count.toLocaleString('en-US');
+  return ` Last count: ${state.atLeast ? 'more than ' : ''}${number} at ${formatTime(state.countAt)}.`;
+}
+
+export function badgeFor(state, now, formatTime = clock) {
+  if (state.status === 'ok' || isGrace(state, now)) {
+    return {
+      text: state.count === 0 && !state.atLeast ? '' : shortCount(state.count, state.atLeast),
+      color: COLORS.count,
+      title: countSentence(state.count, state.atLeast),
+    };
+  }
+
+  switch (state.status) {
+    case 'unknown':
+      return { text: '', color: COLORS.muted, title: 'Checking GitHub notifications' };
+    case 'signedOut':
+      return { text: '!', color: COLORS.attention, title: 'Signed out of GitHub. Click to sign in.' };
+    case 'tokenInvalid':
+      return {
+        text: '!',
+        color: COLORS.attention,
+        title: `GitHub refused the access token (HTTP ${state.httpStatus}). Fix or remove it in the extension options.`,
+      };
+    case 'offline':
+      return {
+        text: 'off',
+        color: COLORS.muted,
+        title: `Offline. Cannot reach GitHub.${lastKnown(state, formatTime)}`,
+      };
+    case 'rateLimited':
+      return {
+        text: '?',
+        color: COLORS.muted,
+        title: `GitHub asked to slow down. Next check at ${formatTime(state.nextCheckAt)}.${lastKnown(state, formatTime)}`,
+      };
+    case 'error':
+      return {
+        text: '?',
+        color: COLORS.muted,
+        title: `GitHub is not answering${state.httpStatus ? ` (HTTP ${state.httpStatus})` : ''}. Next check at ${formatTime(state.nextCheckAt)}.${lastKnown(state, formatTime)}`,
+      };
+    default:
+      return {
+        text: '?',
+        color: COLORS.muted,
+        title: 'Cannot read the count from GitHub. Its page may have changed. Click to open your notifications.',
+      };
+  }
+}

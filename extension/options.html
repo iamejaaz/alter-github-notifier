@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Alter GitHub Notifier</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <section>
+        <h2>Status</h2>
+        <p id="status" role="status" aria-live="polite">Checking</p>
+        <p id="source" class="muted"></p>
+        <button id="check" type="button">Check now</button>
+      </section>
+
+      <section>
+        <h2>Access token (optional)</h2>
+        <p class="muted">
+          You do not need one. The count comes from the GitHub sign-in this browser already has. Add a token only if
+          the badge keeps showing <b>?</b>, for example after GitHub changes its notifications page.
+        </p>
+        <form id="token-form" hidden>
+          <label for="token">Personal access token (classic) with only the <code>notifications</code> scope</label>
+          <div class="row">
+            <input id="token" type="password" autocomplete="off" spellcheck="false" required />
+            <button id="save" type="submit" class="primary">Save token</button>
+          </div>
+          <p class="muted">
+            <a
+              id="create"
+              href="https://github.com/settings/tokens/new?scopes=notifications&description=Alter%20GitHub%20Notifier"
+              target="_blank"
+              rel="noreferrer"
+              >Create a token on GitHub</a
+            >. It is kept only in this browser and sent only to api.github.com.
+          </p>
+        </form>
+        <div id="token-saved" hidden>
+          <p>A token is saved. The count comes from the GitHub API.</p>
+          <button id="remove" type="button">Remove token</button>
+        </div>
+        <p id="message" role="alert"></p>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
