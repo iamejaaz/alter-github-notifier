@@ -8,6 +8,7 @@ const NOTIFICATIONS = 'https://github.com/notifications';
 const LOGIN = 'https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fnotifications';
 
 const count = (pages, url) => pages.filter((page) => page === url).length;
+const checks = (github) => github.requests.filter((request) => request.query !== '');
 
 function visibility(page) {
   return page.evaluate(() => document.visibilityState).catch(() => null);
@@ -16,6 +17,13 @@ function visibility(page) {
 async function settle(page) {
   await sleep(600);
   await page.waitForLoadState('load');
+}
+
+async function closeTab(github, tab) {
+  const asked = checks(github).length;
+  await tab.close();
+  await waitFor(() => checks(github).length, (value) => value > asked, { what: 'the check after the tab closed' });
+  await sleep(2100);
 }
 
 async function signedIn(context, unread) {
@@ -170,7 +178,7 @@ export const scenarios = [
       github.state.unread = 8;
       await sleep(2100);
       await session.control.bringToFront();
-      await session.waitBadge((badge) => badge.text === '8', { timeout: 4000 });
+      await session.waitBadge((badge) => badge.text === '8', { timeout: 8000 });
       context.step('switched away from the notifications tab: badge went 9 to 8 with no poll');
 
       github.state.unread = 6;
@@ -178,19 +186,30 @@ export const scenarios = [
       await tab.bringToFront();
       await sleep(300);
       await tab.goto('https://github.com/example-org/widgets/pull/101');
-      await session.waitBadge((badge) => badge.text === '6', { timeout: 4000 });
+      await session.waitBadge((badge) => badge.text === '6', { timeout: 8000 });
       context.step('opened a thread from the notifications tab: badge went 8 to 6');
 
       github.state.unread = 5;
       await sleep(2100);
       await tab.goBack();
-      await session.waitBadge((badge) => badge.text === '5', { timeout: 4000 });
+      await session.waitBadge((badge) => badge.text === '5', { timeout: 8000 });
       context.step('back on the notifications page: badge went 6 to 5');
+
+      github.state.unread = 4;
+      await sleep(2100);
+      const moved = Date.now();
+      await tab.evaluate(() => history.pushState({}, '', '/example-org/widgets/pull/102'));
+      await session.waitBadge((badge) => badge.text === '4', { timeout: 8000 });
+      const waited = checks(github).at(-1).at - moved;
+      assert.ok(waited >= 1900, `asked ${waited} ms after the move`);
+      context.step(`moved to a thread inside the page: the check gave GitHub ${waited} ms before asking, then the badge went 5 to 4`);
+      await tab.goto(NOTIFICATIONS);
+      await sleep(2600);
 
       github.state.unread = 2;
       await sleep(2100);
       await tab.close();
-      await session.waitBadge((badge) => badge.text === '2', { timeout: 4000 });
+      await session.waitBadge((badge) => badge.text === '2', { timeout: 8000 });
       context.step('closed the notifications tab: badge went 5 to 2');
 
       const asked = github.requests.length;
@@ -198,7 +217,7 @@ export const scenarios = [
       await other.goto('https://github.com/example-org/widgets');
       await other.goto('https://github.com/example-org/widgets/issues/7');
       await session.control.bringToFront();
-      await sleep(2500);
+      await sleep(3000);
       assert.equal(github.requests.length, asked);
       context.step('other GitHub pages (repository, issue) and switching between them cause no check');
 
@@ -211,7 +230,7 @@ export const scenarios = [
       github.state.unread = 1;
       await sleep(2100);
       await inbox.close();
-      await session.waitBadge((badge) => badge.text === '1', { timeout: 4000 });
+      await session.waitBadge((badge) => badge.text === '1', { timeout: 8000 });
       context.step('a notifications tab that was already open when the extension started: closing it updates the badge');
     },
   },
@@ -244,7 +263,7 @@ export const scenarios = [
       github.state.unread = 12;
       await sleep(2100);
       await tab.close();
-      await session.waitBadge((value) => value.text === '12', { timeout: 5000 });
+      await session.waitBadge((value) => value.text === '12', { timeout: 8000 });
       context.step('worker stopped again, then the notifications tab was closed: the tab list kept in session storage woke it and the badge went to 12');
 
       const gap = github.requests.slice(-6).map((request) => request.at);
@@ -279,8 +298,7 @@ export const scenarios = [
     async run(context) {
       const { github } = context;
       const { session, tab } = await signedIn(context, 14);
-      await tab.close();
-      await sleep(2100);
+      await closeTab(github, tab);
 
       await github.goOffline();
       await session.pollNow();
@@ -310,8 +328,7 @@ export const scenarios = [
     async run(context) {
       const { github } = context;
       const { session, tab } = await signedIn(context, 30);
-      await tab.close();
-      await sleep(2100);
+      await closeTab(github, tab);
 
       await github.goOffline();
       await session.pollNow();
@@ -347,10 +364,10 @@ export const scenarios = [
       await sleep(2100);
       await tab.reload();
       await session.control.bringToFront();
-      await sleep(1500);
+      await sleep(3000);
       await session.clickIcon(session.control);
       await settle(tab);
-      await sleep(1500);
+      await sleep(3000);
       assert.equal(github.requests.filter((request) => request.query !== '').length, asked);
       context.step('while rate limited: tab reload, tab switch and icon click sent no request');
 
@@ -383,7 +400,7 @@ export const scenarios = [
         await settle(tab);
       }
       await session.control.bringToFront();
-      await sleep(1500);
+      await sleep(3000);
       const after = await session.badge();
       assert.equal(github.requests.filter((request) => request.query !== '').length, sent);
       assert.deepEqual([after.state.failures, after.state.nextCheckAt], [badge.state.failures, badge.state.nextCheckAt]);
@@ -396,8 +413,7 @@ export const scenarios = [
     async run(context) {
       const { github } = context;
       const { session, tab } = await signedIn(context, 5);
-      await tab.close();
-      await sleep(2100);
+      await closeTab(github, tab);
 
       await session.siteAccess('ON_CLICK');
       const sent = github.requests.length;

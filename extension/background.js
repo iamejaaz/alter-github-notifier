@@ -1,5 +1,5 @@
 import { badgeFor, COLORS } from './lib/badge.js';
-import { INITIAL_STATE, POLL_MS, gapMs, isDue, reduce } from './lib/state.js';
+import { INITIAL_STATE, MIN_GAP_MS, POLL_MS, gapMs, isDue, reduce } from './lib/state.js';
 import { openLogin, openNotifications, tabActivated, tabRemoved, tabUpdated, watchTabs } from './lib/tabs.js';
 import { checkWeb } from './lib/web.js';
 
@@ -10,6 +10,7 @@ const GITHUB = { origins: ['https://github.com/*'] };
 
 let queue = Promise.resolve();
 let lastRequestAt = WORKER_START;
+let settling;
 
 function enqueue(task) {
   const run = queue.then(task);
@@ -59,23 +60,30 @@ function check(freshSince) {
   return enqueue(() => runCheck(freshSince));
 }
 
-function refresh(needed) {
-  return needed ? check(performance.now()) : undefined;
+function checkSoon() {
+  clearTimeout(settling);
+  settling = setTimeout(() => check(performance.now()), MIN_GAP_MS);
+}
+
+function onTab(changed) {
+  return async (...event) => {
+    if (await changed(...event)) checkSoon();
+  };
 }
 
 chrome.runtime.onInstalled.addListener(() => check(WORKER_START));
 chrome.runtime.onStartup.addListener(() => check(WORKER_START));
 chrome.alarms.onAlarm.addListener(() => check());
-chrome.permissions.onAdded.addListener(() => refresh(true));
+chrome.permissions.onAdded.addListener(() => check(performance.now()));
 
 chrome.action.onClicked.addListener(async (tab) => {
   const { status } = await loadState();
   await (status === 'signedOut' ? openLogin(tab) : openNotifications(tab));
 });
 
-chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => refresh(await tabUpdated(tabId, change, tab)));
-chrome.tabs.onActivated.addListener(async (active) => refresh(await tabActivated(active)));
-chrome.tabs.onRemoved.addListener(async (tabId) => refresh(await tabRemoved(tabId)));
+chrome.tabs.onUpdated.addListener(onTab(tabUpdated));
+chrome.tabs.onActivated.addListener(onTab(tabActivated));
+chrome.tabs.onRemoved.addListener(onTab(tabRemoved));
 
 watchTabs();
 enqueue(wake);
