@@ -10,8 +10,18 @@ const LOGIN = 'https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fnot
 const count = (pages, url) => pages.filter((page) => page === url).length;
 const checks = (github) => github.requests.filter((request) => request.query !== '');
 
-function visibility(page) {
-  return page.evaluate(() => document.visibilityState).catch(() => null);
+function inFront(session) {
+  return session.control.evaluate(async () => {
+    const tabs = await chrome.tabs.query({});
+    return tabs.find((tab) => tab.url?.startsWith('https://github.com/notifications'))?.active ?? null;
+  });
+}
+
+async function clickFromBackground(session, page) {
+  await session.control.bringToFront();
+  await waitFor(() => inFront(session), (active) => active === false, { what: 'the notifications tab to be in the background' });
+  await session.clickIcon(page);
+  await waitFor(() => inFront(session), (active) => active === true, { what: 'the click to bring the notifications tab to the front' });
 }
 
 async function settle(page) {
@@ -130,32 +140,27 @@ export const scenarios = [
       context.step('no notifications tab open: a double click opens https://github.com/notifications once');
 
       const opened = session.context.pages().find((page) => page.url() === NOTIFICATIONS);
-      await session.control.bringToFront();
       const loads = github.requests.filter((request) => request.query === '').length;
       const total = session.tabs().length;
-      await session.clickIcon(session.control);
-      await waitFor(() => visibility(opened), (state) => state === 'visible', { what: 'tab focus' });
+      await clickFromBackground(session, session.control);
       await waitFor(() => github.requests.filter((request) => request.query === '').length, (value) => value === loads + 1, { what: 'tab reload' });
       assert.equal(session.tabs().length, total);
       await settle(opened);
       context.step('notifications tab already open in the background: click focuses and reloads it, no new tab');
 
       await opened.goto(`${NOTIFICATIONS}?query=is%3Aunread`);
-      await session.control.bringToFront();
-      await session.clickIcon(session.control);
-      await waitFor(() => visibility(opened), (state) => state === 'visible', { what: 'tab focus' });
+      await clickFromBackground(session, session.control);
       assert.equal(session.tabs().length, total);
       await settle(opened);
       assert.equal(opened.url(), `${NOTIFICATIONS}?query=is%3Aunread`);
       context.step('a filtered notifications tab counts as open and keeps its filter');
 
       const windowOpened = session.context.waitForEvent('page');
-      await session.control.evaluate(() => chrome.windows.create({ url: chrome.runtime.getURL('manifest.json'), type: 'normal' }));
+      await session.control.evaluate(() => chrome.windows.create({ url: `${chrome.runtime.getURL('manifest.json')}#second`, type: 'normal' }));
       const secondWindow = await windowOpened;
       await secondWindow.waitForLoadState('load');
       const before = session.tabs().length;
-      await session.clickIcon(secondWindow);
-      await waitFor(() => visibility(opened), (state) => state === 'visible', { what: 'focus from the other window' });
+      await clickFromBackground(session, secondWindow);
       await settle(opened);
       assert.equal(session.tabs().length, before);
       context.step('click from a second window: goes to the existing tab in the first window, no new tab');
