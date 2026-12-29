@@ -21,7 +21,10 @@ const states = [
   ['Huge', counted(12_345)],
   ['Signed out', { ...failed, status: 'signedOut' }],
   ['Offline', { ...failed, status: 'offline', count: 37 }],
-  ['Unreadable', { ...failed, status: 'unreadable' }],
+  ['Site access off', { ...failed, status: 'noAccess' }],
+  ['Unreadable', { ...failed, status: 'unreadable', reason: 'no-inbox-link' }],
+  ['GitHub error', { ...failed, status: 'error', httpStatus: 503, count: 37 }],
+  ['First check', INITIAL_STATE],
   ['Rate limited', { ...failed, status: 'rateLimited', count: 37 }],
 ];
 
@@ -66,7 +69,7 @@ const html = `<style>
 
 fs.mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: chromiumPath(), headless: true });
-const page = await browser.newPage({ viewport: { width: 1260, height: 760 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 1760, height: 760 }, deviceScaleFactor: 2 });
 await page.setContent(html);
 await page.screenshot({ path: path.join(output, 'badges.png'), fullPage: true });
 await browser.close();
