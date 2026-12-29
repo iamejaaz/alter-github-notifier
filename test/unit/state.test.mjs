@@ -165,3 +165,10 @@ test('after a stretch with no connection, another kind of failure starts its own
   assert.equal(reduce(offline, { kind: 'rateLimited', retryAfterMs: null }, T, T).nextCheckAt - T, POLL_MS);
   assert.equal(reduce(error, { kind: 'offline' }, T, T).failures, 2);
 });
+
+test('a rate limit wait is never cut short', () => {
+  const limited = reduce(ok(9), { kind: 'rateLimited', retryAfterMs: 300_000 }, T, T);
+  assert.equal(isDue(limited, T + 299_000, false), false);
+  assert.equal(isDue(limited, T + 299_000, true), false);
+  assert.equal(isDue(limited, T + 300_000, false), true);
+});

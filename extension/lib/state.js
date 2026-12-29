@@ -83,9 +83,9 @@ export function reduce(previous, result, startedAt, now, forced = false) {
 
 export function isDue(state, now, forced) {
   if (state.nextCheckAt - now > MAX_WAIT_MS) return true;
+  if (state.status === 'rateLimited') return now >= state.nextCheckAt;
   if (now + EARLY_MS >= state.nextCheckAt) return true;
-  if (!forced || state.status === 'rateLimited') return false;
-  return !SLOW_RETRY.includes(state.status) || now - state.checkedAt >= QUICK_RETRY_MS;
+  return forced && (!SLOW_RETRY.includes(state.status) || now - state.checkedAt >= QUICK_RETRY_MS);
 }
 
 export function gapMs(state, now) {
