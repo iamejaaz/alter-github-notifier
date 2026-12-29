@@ -1,12 +1,13 @@
 import { badgeFor, COLORS } from './lib/badge.js';
 import { INITIAL_STATE, MIN_GAP_MS, POLL_MS, gapMs, isDue, reduce } from './lib/state.js';
-import { openLogin, openNotifications, tabActivated, tabRemoved, tabUpdated, watchTabs } from './lib/tabs.js';
+import { openDetails, openLogin, openNotifications, tabActivated, tabRemoved, tabUpdated, watchTabs } from './lib/tabs.js';
 import { checkWeb } from './lib/web.js';
 
 const POLL_ALARM = 'poll';
 const POLL_MINUTES = POLL_MS / 60_000;
 const WORKER_START = -1;
 const GITHUB = { origins: ['https://github.com/*'] };
+const OPEN = { signedOut: openLogin, noAccess: openDetails };
 
 let queue = Promise.resolve();
 let lastRequestAt = WORKER_START;
@@ -78,7 +79,7 @@ chrome.permissions.onAdded.addListener(() => check(performance.now()));
 
 chrome.action.onClicked.addListener(async (tab) => {
   const { status } = await loadState();
-  await (status === 'signedOut' ? openLogin(tab) : openNotifications(tab));
+  await (OPEN[status] ?? openNotifications)(tab);
 });
 
 chrome.tabs.onUpdated.addListener(onTab(tabUpdated));

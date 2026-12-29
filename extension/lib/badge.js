@@ -47,7 +47,7 @@ export function badgeFor(state, now, formatTime = clock) {
       return {
         text: '!',
         color: COLORS.attention,
-        title: 'Site access to github.com is turned off for this extension. Turn it on in the extension details.',
+        title: 'Site access to github.com is turned off for this extension. Click to open its details and turn it on.',
       };
     case 'offline':
       return {

@@ -4,6 +4,7 @@ import { beforeEach, test } from 'node:test';
 const store = {};
 const calls = [];
 globalThis.chrome = {
+  runtime: { id: 'abcdefghijklmnopabcdefghijklmnop' },
   storage: {
     session: {
       async get(key) {
@@ -200,6 +201,11 @@ test('a click on a sleeping inbox tab wakes it without a second load', async () 
   chrome.tabs.query = async () => [{ id: 8, windowId: 1, url: INBOX, discarded: true }];
   await tabs.openNotifications({ id: 5, windowId: 1 });
   assert.deepEqual(calls, [['activate', 8], ['focus-window', 1]]);
+});
+
+test('with site access off the click opens the details page of the extension', async () => {
+  await tabs.openDetails();
+  assert.deepEqual(calls, [['create', 'chrome://extensions/?id=abcdefghijklmnopabcdefghijklmnop']]);
 });
 
 test('inbox tabs that were open before the extension started are tracked', async () => {

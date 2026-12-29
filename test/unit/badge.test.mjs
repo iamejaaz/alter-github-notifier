@@ -76,7 +76,7 @@ test('unreadable page is unknown, never zero', () => {
 test('site access turned off', () => {
   const shown = badge({ status: 'noAccess' });
   assert.deepEqual([shown.text, shown.color], ['!', COLORS.attention]);
-  assert.match(shown.title, /^Site access to github\.com is turned off/);
+  assert.equal(shown.title, 'Site access to github.com is turned off for this extension. Click to open its details and turn it on.');
 });
 
 test('every state has a tooltip and a badge of at most four characters', () => {

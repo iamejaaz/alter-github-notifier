@@ -422,9 +422,14 @@ export const scenarios = [
       await session.pollNow();
       let badge = await session.badge();
       assert.deepEqual([badge.status, badge.text, badge.color], ['noAccess', '!', AMBER]);
-      assert.match(badge.title, /^Site access to github\.com is turned off for this extension\./);
+      assert.match(badge.title, /^Site access to github\.com is turned off for this extension\. Click to open its details/);
       assert.equal(github.requests.length, sent);
       context.step('site access set to "on click": badge "!" amber with its own tooltip, no request sent, not shown as offline');
+
+      await session.clickIcon(session.control);
+      await waitFor(() => session.tabs(), (tabs) => tabs.some((url) => /^chrome:\/\/extensions\/?\?id=/.test(url)), { what: 'details tab' });
+      assert.equal(count(session.tabs(), NOTIFICATIONS), 0);
+      context.step('site access off: a click opens the details page of the extension, where it can be turned on');
 
       github.state.unread = 6;
       await session.siteAccess('ON_ALL_SITES');

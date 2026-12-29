@@ -86,6 +86,10 @@ export function openLogin(clickedTab) {
   });
 }
 
+export function openDetails() {
+  return chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
+}
+
 export function tabUpdated(tabId, change, tab) {
   return serial(async () => {
     const state = await tracked();
