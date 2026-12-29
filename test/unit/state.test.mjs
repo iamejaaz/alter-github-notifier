@@ -43,14 +43,14 @@ test('offline keeps the last count, retries after 30 seconds once, then every mi
   assert.equal(tenth.nextCheckAt - T, POLL_MS);
 });
 
-test('server errors back off: 30s, 1, 2, 4 ... capped at 30 minutes', () => {
+test('server errors back off: 30s, 1, 2, 4 minutes, capped at 5 minutes', () => {
   let state = ok(9);
   const waits = [];
   for (let attempt = 0; attempt < 9; attempt += 1) {
     state = reduce(state, { kind: 'error', httpStatus: 503 }, T, T);
     waits.push((state.nextCheckAt - T) / 1000);
   }
-  assert.deepEqual(waits, [30, 60, 120, 240, 480, 960, 1800, 1800, 1800]);
+  assert.deepEqual(waits, [30, 60, 120, 240, 300, 300, 300, 300, 300]);
   assert.equal(state.httpStatus, 503);
   assert.equal(state.count, 9);
 });
@@ -69,8 +69,9 @@ test('unreadable drops the count and backs off', () => {
   const first = reduce(ok(9), { kind: 'unreadable', reason: 'no-inbox-link' }, T, T);
   assert.deepEqual([first.status, first.count, first.reason, first.nextCheckAt - T], ['unreadable', null, 'no-inbox-link', POLL_MS]);
   const fifth = [2, 3, 4, 5].reduce((state) => reduce(state, { kind: 'unreadable' }, T, T), first);
-  assert.equal(fifth.nextCheckAt - T, 16 * POLL_MS);
-  assert.equal(backoffMs(50), MAX_BACKOFF_MS);
+  assert.equal(backoffMs(3), 4 * POLL_MS);
+  assert.equal(fifth.nextCheckAt - T, MAX_BACKOFF_MS);
+  assert.equal(MAX_BACKOFF_MS, 5 * POLL_MS);
 });
 
 test('an unknown result kind is treated as unreadable', () => {

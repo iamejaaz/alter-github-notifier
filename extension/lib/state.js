@@ -1,6 +1,6 @@
 export const POLL_MS = 60_000;
 export const QUICK_RETRY_MS = 30_000;
-export const MAX_BACKOFF_MS = 30 * 60_000;
+export const MAX_BACKOFF_MS = 5 * 60_000;
 export const MAX_WAIT_MS = 60 * 60_000;
 export const MIN_GAP_MS = 2_000;
 const EARLY_MS = 1_500;
