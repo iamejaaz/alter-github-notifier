@@ -194,6 +194,19 @@ export const scenarios = [
       await tab.close();
       await session.waitBadge((badge) => badge.text === '2', { timeout: 4000 });
       context.step('closed the notifications tab: badge went 5 to 2');
+
+      github.state.unread = 1;
+      const thread = await session.context.newPage();
+      await thread.goto('https://github.com/example-org/widgets/issues/7');
+      await session.waitBadge((badge) => badge.text === '1', { timeout: 5000 });
+      context.step('opened an issue directly in a new tab: badge went 2 to 1');
+
+      const asked = webRequests(github).length;
+      await thread.goto('https://github.com/example-org/widgets');
+      await thread.goto('https://github.com/example-org/widgets/pulls');
+      await sleep(2500);
+      assert.equal(webRequests(github).length, asked);
+      context.step('other GitHub pages (repository, pull request list) cause no check');
     },
   },
 

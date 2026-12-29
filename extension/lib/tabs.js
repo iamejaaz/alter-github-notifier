@@ -1,7 +1,9 @@
 import { LOGIN_URL, NOTIFICATIONS_URL } from './web.js';
 
 const NOTIFICATIONS_MATCH = 'https://github.com/notifications*';
-const EMPTY = Object.freeze({ notifications: [], viewing: {}, login: null });
+const LOGIN_MATCH = 'https://github.com/login*';
+const THREAD_PATH = /^\/[^/]+\/[^/]+\/(?:issues|pull|discussions|commit|releases)\/[^/]+/;
+const EMPTY = Object.freeze({ notifications: [], viewing: {} });
 
 let cache = null;
 let chain = Promise.resolve();
@@ -29,87 +31,78 @@ function without(viewing, tabId) {
   return Object.fromEntries(Object.entries(viewing).filter(([, id]) => id !== tabId));
 }
 
-export function isNotificationsUrl(url) {
-  if (!url) return false;
+function githubPath(url) {
+  if (!url) return null;
   try {
     const { origin, pathname } = new URL(url);
-    return origin === 'https://github.com' && (pathname === '/notifications' || pathname === '/notifications/');
+    return origin === 'https://github.com' ? pathname.replace(/\/$/, '') : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-async function focus(tab) {
-  await chrome.tabs.update(tab.id, { active: true });
-  await chrome.windows.update(tab.windowId, { focused: true });
+export function isNotificationsUrl(url) {
+  return githubPath(url) === '/notifications';
+}
+
+export function isThreadUrl(url) {
+  return THREAD_PATH.test(githubPath(url) ?? '');
+}
+
+async function focusOne(tabs, clickedTab) {
+  const target =
+    tabs.find((tab) => tab.id === clickedTab?.id) ??
+    tabs.find((tab) => tab.windowId === clickedTab?.windowId) ??
+    tabs.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
+  if (!target) return null;
+  try {
+    await chrome.tabs.update(target.id, { active: true });
+    await chrome.windows.update(target.windowId, { focused: true });
+    return target;
+  } catch {
+    return null;
+  }
 }
 
 export async function openNotifications(clickedTab) {
   const open = (await chrome.tabs.query({ url: NOTIFICATIONS_MATCH })).filter((tab) => isNotificationsUrl(tab.url));
-  const target =
-    open.find((tab) => tab.id === clickedTab?.id) ??
-    open.find((tab) => tab.windowId === clickedTab?.windowId) ??
-    open.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
-  const focused = target ? await focus(target).then(() => true, () => false) : false;
-  if (focused) {
-    await chrome.tabs.reload(target.id).catch(() => {});
-    return;
-  }
-  await chrome.tabs.create({ url: NOTIFICATIONS_URL });
+  const target = await focusOne(open, clickedTab);
+  if (target) await chrome.tabs.reload(target.id).catch(() => {});
+  else await chrome.tabs.create({ url: NOTIFICATIONS_URL });
 }
 
-export function openLogin() {
-  return serial(async () => {
-    const state = await tracked();
-    if (state.login) {
-      try {
-        await focus(await chrome.tabs.get(state.login.id));
-        return;
-      } catch {
-        await track({ ...state, login: null });
-      }
-    }
-    const tab = await chrome.tabs.create({ url: LOGIN_URL });
-    await track({ ...(await tracked()), login: { id: tab.id, loaded: false } });
-  });
+export async function openLogin(clickedTab) {
+  const open = (await chrome.tabs.query({ url: LOGIN_MATCH })).filter((tab) => githubPath(tab.url) === '/login');
+  if (!(await focusOne(open, clickedTab))) await chrome.tabs.create({ url: LOGIN_URL });
 }
 
 export function tabUpdated(tabId, change, tab) {
   return serial(async () => {
     const state = await tracked();
     const wasNotifications = state.notifications.includes(tabId);
-    const isLogin = state.login?.id === tabId;
-  
+    const settled = change.status === 'complete' || (change.url !== undefined && tab.status === 'complete');
+
     if (isNotificationsUrl(tab.url)) {
       const viewing = tab.active ? { ...state.viewing, [tab.windowId]: tabId } : state.viewing;
-      if (!wasNotifications || isLogin || viewing !== state.viewing) {
+      if (!wasNotifications || viewing !== state.viewing) {
         await track({
           notifications: wasNotifications ? state.notifications : [...state.notifications, tabId],
           viewing,
-          login: isLogin ? null : state.login,
         });
       }
-      return change.status === 'complete' || (change.url !== undefined && tab.status === 'complete');
+      return settled;
     }
-  
+
     if (wasNotifications) {
-      if (change.status !== 'complete') return false;
+      if (!settled) return false;
       await track({
-        ...state,
         notifications: state.notifications.filter((id) => id !== tabId),
         viewing: without(state.viewing, tabId),
       });
       return true;
     }
-  
-    if (isLogin) {
-      if (change.status === 'complete' && !state.login.loaded) {
-        await track({ ...state, login: { id: tabId, loaded: true } });
-      } else if (change.status === 'loading' && state.login.loaded) {
-        await track({ ...state, login: null });
-      }
-    }
-    return false;
+
+    return settled && isThreadUrl(tab.url);
   });
 }
 
@@ -130,13 +123,11 @@ export function tabActivated({ tabId, windowId }) {
 export function tabRemoved(tabId) {
   return serial(async () => {
     const state = await tracked();
-    const wasNotifications = state.notifications.includes(tabId);
-    if (!wasNotifications && state.login?.id !== tabId) return false;
+    if (!state.notifications.includes(tabId)) return false;
     await track({
       notifications: state.notifications.filter((id) => id !== tabId),
       viewing: without(state.viewing, tabId),
-      login: state.login?.id === tabId ? null : state.login,
     });
-    return wasNotifications;
+    return true;
   });
 }

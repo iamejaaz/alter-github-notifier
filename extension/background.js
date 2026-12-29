@@ -72,7 +72,7 @@ chrome.alarms.onAlarm.addListener(() => check(false));
 
 chrome.action.onClicked.addListener(async (tab) => {
   const state = await loadState();
-  await (state.status === 'signedOut' ? openLogin() : openNotifications(tab));
+  await (state.status === 'signedOut' ? openLogin(tab) : openNotifications(tab));
   await check(true);
 });
 
