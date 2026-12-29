@@ -43,6 +43,12 @@ export function badgeFor(state, now, formatTime = clock) {
       return { text: '', color: COLORS.muted, title: 'Checking GitHub notifications' };
     case 'signedOut':
       return { text: '!', color: COLORS.attention, title: 'Signed out of GitHub. Click to sign in.' };
+    case 'noAccess':
+      return {
+        text: '!',
+        color: COLORS.attention,
+        title: 'Site access to github.com is turned off for this extension. Turn it on in the extension details.',
+      };
     case 'offline':
       return {
         text: 'off',

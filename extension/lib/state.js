@@ -44,7 +44,8 @@ export function reduce(previous, result, startedAt, now, forced = false) {
         nextCheckAt: startedAt + POLL_MS,
       };
     case 'signedOut':
-      return { ...base, status: 'signedOut', count: null, failures: 0, nextCheckAt: startedAt + POLL_MS };
+    case 'noAccess':
+      return { ...base, status: result.kind, count: null, failures: 0, nextCheckAt: startedAt + POLL_MS };
     case 'offline':
       return {
         ...base,

@@ -376,4 +376,29 @@ export const scenarios = [
       context.step('while GitHub fails: reloading and leaving the notifications tab sent no extra request and did not move the next check');
     },
   },
+
+  {
+    name: 'site access turned off and on again',
+    async run(context) {
+      const { github } = context;
+      const { session, tab } = await signedIn(context, 5);
+      await tab.close();
+      await sleep(2100);
+
+      await session.siteAccess('ON_CLICK');
+      const sent = github.requests.length;
+      await session.pollNow();
+      let badge = await session.badge();
+      assert.deepEqual([badge.status, badge.text, badge.color], ['noAccess', '!', AMBER]);
+      assert.match(badge.title, /^Site access to github\.com is turned off for this extension\./);
+      assert.equal(github.requests.length, sent);
+      context.step('site access set to "on click": badge "!" amber with its own tooltip, no request sent, not shown as offline');
+
+      github.state.unread = 6;
+      await session.siteAccess('ON_ALL_SITES');
+      badge = await session.waitBadge((value) => value.status === 'ok', { timeout: 10_000 });
+      assert.equal(badge.text, '6');
+      context.step('site access allowed again: the count is back within seconds');
+    },
+  },
 ];

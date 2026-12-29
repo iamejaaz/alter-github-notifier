@@ -149,3 +149,8 @@ test('a user-triggered rate limit answer is obeyed in full', () => {
   const limited = reduce(failing, { kind: 'rateLimited', retryAfterMs: 600_000 }, T + 1_000, T + 1_000, true);
   assert.equal(limited.nextCheckAt - (T + 1_000), 600_000);
 });
+
+test('site access turned off forgets the count and looks again every minute', () => {
+  const next = reduce(ok(9), { kind: 'noAccess' }, T + 60_000, T + 60_010);
+  assert.deepEqual([next.status, next.count, next.failures, next.nextCheckAt], ['noAccess', null, 0, T + 120_000]);
+});

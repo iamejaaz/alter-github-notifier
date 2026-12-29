@@ -6,6 +6,7 @@ import { checkWeb } from './lib/web.js';
 const POLL_ALARM = 'poll';
 const POLL_MINUTES = POLL_MS / 60_000;
 const WORKER_START = -1;
+const GITHUB = { origins: ['https://github.com/*'] };
 
 let queue = Promise.resolve();
 let lastRequestAt = WORKER_START;
@@ -47,7 +48,8 @@ async function runCheck(freshSince) {
 
   lastRequestAt = performance.now();
   const startedAt = Date.now();
-  const next = reduce(state, await checkWeb(), startedAt, Date.now(), forced);
+  const result = (await chrome.permissions.contains(GITHUB)) ? await checkWeb() : { kind: 'noAccess' };
+  const next = reduce(state, result, startedAt, Date.now(), forced);
   await chrome.storage.local.set({ state: next });
   await render(next);
   await chrome.alarms.create(POLL_ALARM, { when: next.nextCheckAt, periodInMinutes: POLL_MINUTES });
@@ -64,6 +66,7 @@ function refresh(needed) {
 chrome.runtime.onInstalled.addListener(() => check(WORKER_START));
 chrome.runtime.onStartup.addListener(() => check(WORKER_START));
 chrome.alarms.onAlarm.addListener(() => check());
+chrome.permissions.onAdded.addListener(() => refresh(true));
 
 chrome.action.onClicked.addListener(async (tab) => {
   const { status } = await loadState();

@@ -116,6 +116,16 @@ export async function open(browser, github, profile, { live = false } = {}) {
       await session.waitBadge((badge) => (badge.state?.checkedAt ?? 0) > before, { what: 'the poll' });
     },
 
+    async siteAccess(hostAccess) {
+      const settings = await context.newPage();
+      await settings.goto('chrome://extensions/');
+      await settings.evaluate(
+        (config) => new Promise((resolve) => chrome.developerPrivate.updateExtensionConfiguration(config, resolve)),
+        { extensionId: id, hostAccess },
+      );
+      await settings.close();
+    },
+
     async storage(area, key) {
       return control.evaluate(async ([a, k]) => (await chrome.storage[a].get(k))[k], [area, key]);
     },
