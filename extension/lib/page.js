@@ -42,6 +42,10 @@ function parseCount(raw) {
   return Number.isSafeInteger(count) ? { count, atLeast: match[2] === '+' } : null;
 }
 
+function isUnread(counter) {
+  return counter !== null && (counter.count > 0 || counter.atLeast);
+}
+
 function* tags(html, names) {
   const open = new RegExp(`<(${names})\\b[^<>]{0,${MAX_TAG}}>`, 'gi');
   let match;
@@ -102,17 +106,17 @@ export function hasStopMarker(html, from = 0) {
 export function readNotificationsPage(html, { complete }) {
   const page = visible(html);
   const inbox = inboxLink(page);
-  if (inbox.counter) return { kind: 'count', ...inbox.counter, via: 'inbox' };
+  if (isUnread(inbox.counter)) return { kind: 'count', ...inbox.counter, via: 'inbox' };
 
   const selectAll = selectAllCount(page);
-  if (selectAll) return { kind: 'count', ...selectAll, via: 'select-all' };
+  if (isUnread(selectAll)) return { kind: 'count', ...selectAll, via: 'select-all' };
 
   const signedIn = signedInUser(page);
   if (signedIn === false || isLoginPage(page)) return { kind: 'signedOut' };
 
   if (!complete) return { kind: 'unreadable', reason: 'incomplete' };
   if (inbox.unreadCounter) return { kind: 'unreadable', reason: 'bad-counter' };
-  if (hasClass(page, STOP_MARKER)) return { kind: 'unreadable', reason: 'no-total' };
+  if (html.includes(STOP_MARKER)) return { kind: 'unreadable', reason: 'no-total' };
   if (!inbox.found) return { kind: 'unreadable', reason: 'no-inbox-link' };
   if (!hasClass(page, EMPTY_MARKER)) return { kind: 'unreadable', reason: 'no-empty-list' };
   if (signedIn !== true || !/<\/html\s*>/i.test(html)) return { kind: 'unreadable', reason: 'not-confirmed' };

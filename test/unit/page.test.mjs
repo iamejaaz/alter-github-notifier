@@ -11,8 +11,8 @@ test('zero unread: empty list and no counter', () => {
   assert.deepEqual(read('zero.html'), counted(0, 'empty'));
 });
 
-test('zero unread: counter that says 0', () => {
-  assert.deepEqual(read('zero-with-counter.html'), counted(0, 'inbox'));
+test('zero unread: counter that says 0 and an empty list', () => {
+  assert.deepEqual(read('zero-with-counter.html'), counted(0, 'empty'));
 });
 
 test('one unread', () => {
@@ -185,4 +185,25 @@ test('broken markup is read in linear time', () => {
     const used = process.cpuUsage(before);
     assert.ok((used.user + used.system) / 1000 < 3000, `${unit}: ${(used.user + used.system) / 1000} ms`);
   }
+});
+
+test('a counter that says 0 while the page lists notifications is not trusted', () => {
+  const zeroed = fixture('many.html').replace(/>37<\/span>/g, '>0</span>');
+  assert.deepEqual(readNotificationsPage(zeroed, { complete: true }), counted(37, 'select-all'));
+  const cut = zeroed.slice(0, zeroed.indexOf('notifications-list-item') + 30);
+  assert.deepEqual(readNotificationsPage(cut, { complete: false }), counted(37, 'select-all'));
+  const noTotal = zeroed.replace('Select all 37 notifications', 'Select all 0 notifications');
+  assert.deepEqual(readNotificationsPage(noTotal, { complete: true }), { kind: 'unreadable', reason: 'no-total' });
+  const noList = fixture('zero-with-counter.html').replace(' js-notifications-blankslate', '');
+  assert.deepEqual(readNotificationsPage(noList, { complete: true }), { kind: 'unreadable', reason: 'no-empty-list' });
+});
+
+test('list rows anywhere in the page, even hidden ones, block zero', () => {
+  const html = fixture('zero.html').replace('<body', '<template><li class="notifications-list-item"></li></template><body');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-total' });
+});
+
+test('a hidden block that never closes hides the rest of the page', () => {
+  const html = fixture('many.html').replace('<body', '<template><body');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-total' });
 });
