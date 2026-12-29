@@ -203,6 +203,14 @@ test('list rows anywhere in the page, even hidden ones, block zero', () => {
   assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-total' });
 });
 
+test('copies inside noscript and textarea are ignored', () => {
+  const copy = '<a href="/notifications">Inbox <span class="count">5</span></a>';
+  for (const hidden of [`<noscript>${copy}</noscript>`, `<textarea>${copy}</textarea>`, `<TEMPLATE shadowrootmode="open">${copy}</TEMPLATE >`]) {
+    const html = fixture('many.html').replace('<body', `${hidden}<body`);
+    assert.deepEqual(readNotificationsPage(html, { complete: true }), counted(37, 'inbox'), hidden.slice(0, 24));
+  }
+});
+
 test('a hidden block that never closes hides the rest of the page', () => {
   const html = fixture('many.html').replace('<body', '<template><body');
   assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-total' });

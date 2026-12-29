@@ -1,10 +1,11 @@
 const STOP_MARKER = 'notifications-list-item';
 const EMPTY_MARKER = 'js-notifications-blankslate';
+const HIDDEN = 'script|style|template|noscript|textarea';
 const MAX_TAG = 8_000;
 const MAX_INNER = 5_000;
 
 function visible(html) {
-  const opener = /<!--|<(script|style|template)\b/gi;
+  const opener = new RegExp(`<!--|<(${HIDDEN})\\b`, 'gi');
   let out = '';
   let from = 0;
   let match;
