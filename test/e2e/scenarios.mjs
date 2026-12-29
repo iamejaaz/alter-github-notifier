@@ -266,8 +266,10 @@ export const scenarios = [
       await session.waitBadge((value) => value.text === '12', { timeout: 8000 });
       context.step('worker stopped again, then the notifications tab was closed: the tab list kept in session storage woke it and the badge went to 12');
 
-      const gap = github.requests.slice(-6).map((request) => request.at);
-      assert.ok(gap.length >= 2);
+      const times = checks(github).map((request) => request.at);
+      const closest = Math.min(...times.slice(1).map((at, index) => at - times[index]));
+      assert.ok(closest >= 1900, `two requests ${closest} ms apart`);
+      context.step(`requests to GitHub were never less than 2 s apart (closest: ${closest} ms)`);
     },
   },
 

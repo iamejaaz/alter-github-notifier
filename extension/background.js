@@ -45,7 +45,7 @@ async function runCheck(freshSince) {
   if (forced && lastRequestAt > freshSince) return;
   const state = await loadState();
   if (!isDue(state, Date.now(), forced)) return;
-  if (forced) await new Promise((resolve) => setTimeout(resolve, gapMs(state, Date.now())));
+  await new Promise((resolve) => setTimeout(resolve, gapMs(state, Date.now())));
 
   lastRequestAt = performance.now();
   const startedAt = Date.now();
