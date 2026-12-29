@@ -13,12 +13,23 @@ function serial(task) {
   return run;
 }
 
+async function openNow() {
+  const open = (await chrome.tabs.query({ url: NOTIFICATIONS_MATCH })).filter((tab) => isNotificationsUrl(tab.url));
+  const viewing = open.filter((tab) => tab.active).map((tab) => [tab.windowId, tab.id]);
+  return { notifications: open.map((tab) => tab.id), viewing: Object.fromEntries(viewing) };
+}
+
 async function tracked() {
   if (!cache) {
     const { tabs } = await chrome.storage.session.get('tabs');
-    cache = { ...EMPTY, ...tabs };
+    if (tabs) cache = { ...EMPTY, ...tabs };
+    else await track(await openNow());
   }
   return cache;
+}
+
+export function watchTabs() {
+  return serial(tracked);
 }
 
 async function track(next) {

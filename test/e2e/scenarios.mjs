@@ -199,6 +199,18 @@ export const scenarios = [
       await sleep(2500);
       assert.equal(github.requests.length, asked);
       context.step('other GitHub pages (repository, issue) and switching between them cause no check');
+
+      const inbox = await session.context.newPage();
+      await inbox.goto('https://github.com/notifications');
+      await sleep(2100);
+      await session.control.evaluate(() => chrome.storage.session.remove('tabs'));
+      await session.stopWorker();
+      await session.pollNow();
+      github.state.unread = 1;
+      await sleep(2100);
+      await inbox.close();
+      await session.waitBadge((badge) => badge.text === '1', { timeout: 4000 });
+      context.step('a notifications tab that was already open when the extension started: closing it updates the badge');
     },
   },
 

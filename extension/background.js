@@ -1,6 +1,6 @@
 import { badgeFor, COLORS } from './lib/badge.js';
 import { INITIAL_STATE, POLL_MS, gapMs, isDue, reduce } from './lib/state.js';
-import { openLogin, openNotifications, tabActivated, tabRemoved, tabUpdated } from './lib/tabs.js';
+import { openLogin, openNotifications, tabActivated, tabRemoved, tabUpdated, watchTabs } from './lib/tabs.js';
 import { checkWeb } from './lib/web.js';
 
 const POLL_ALARM = 'poll';
@@ -77,5 +77,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => refresh(await ta
 chrome.tabs.onActivated.addListener(async (active) => refresh(await tabActivated(active)));
 chrome.tabs.onRemoved.addListener(async (tabId) => refresh(await tabRemoved(tabId)));
 
+watchTabs();
 enqueue(wake);
 check();

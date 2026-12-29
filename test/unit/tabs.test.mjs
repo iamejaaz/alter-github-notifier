@@ -171,3 +171,18 @@ test('signed out: click reuses an open sign-in tab, else opens the sign-in page'
   await tabs.openLogin({ id: 5, windowId: 1 });
   assert.deepEqual(calls, [['activate', 7], ['focus-window', 1]]);
 });
+
+test('inbox tabs that were open before the extension started are tracked', async () => {
+  delete store.tabs;
+  chrome.tabs.query = async () => [
+    { id: 11, windowId: 1, url: INBOX, active: true },
+    { id: 12, windowId: 2, url: `${INBOX}?query=is%3Aunread`, active: false },
+    { id: 13, windowId: 2, url: 'https://github.com/notifications/subscriptions', active: true },
+  ];
+  const fresh = await import('../../extension/lib/tabs.js?fresh');
+  await fresh.watchTabs();
+  assert.deepEqual(store.tabs, { notifications: [11, 12], viewing: { 1: 11 } });
+  assert.equal(await fresh.tabActivated({ tabId: 2, windowId: 1 }), true);
+  assert.equal(await fresh.tabRemoved(12), true);
+  assert.deepEqual(store.tabs, { notifications: [11], viewing: {} });
+});
