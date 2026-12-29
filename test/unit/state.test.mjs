@@ -87,8 +87,8 @@ test('timer checks run only when due', () => {
 
 test('user-triggered checks run at once, except while rate limited', () => {
   assert.equal(isDue(ok(9), T + 5_000, true), true);
-  const unreadable = reduce(ok(9), { kind: 'unreadable' }, T, T);
-  assert.equal(isDue(unreadable, T + 5_000, true), true);
+  assert.equal(isDue(reduce(ok(9), { kind: 'offline' }, T, T), T + 5_000, true), true);
+  assert.equal(isDue(reduce(ok(9), { kind: 'signedOut' }, T, T), T + 5_000, true), true);
   const limited = reduce(ok(9), { kind: 'rateLimited', retryAfterMs: 600_000 }, T, T);
   assert.equal(isDue(limited, T + 5_000, true), false);
   assert.equal(isDue(limited, T + 600_000, true), true);
@@ -116,4 +116,36 @@ test('one failure keeps a fresh count on screen, an old count is not kept', () =
   assert.equal(isGrace(neverCounted, T + 1), false);
   const limited = reduce(ok(9), { kind: 'rateLimited', retryAfterMs: null }, T, T);
   assert.equal(isGrace(limited, T + 1), false);
+});
+
+test('while GitHub fails or its page is unreadable, user-triggered checks run at most every 30 seconds', () => {
+  for (const kind of ['error', 'unreadable']) {
+    const failing = reduce(reduce(ok(9), { kind }, T, T), { kind }, T + 60_000, T + 60_000);
+    assert.equal(isDue(failing, T + 65_000, true), false, kind);
+    assert.equal(isDue(failing, T + 60_000 + QUICK_RETRY_MS, true), true, kind);
+  }
+});
+
+test('a user-triggered retry while failing never moves the next automatic check later', () => {
+  let state = reduce(ok(9), { kind: 'error', httpStatus: 503 }, T, T);
+  assert.deepEqual([state.failures, state.nextCheckAt - T], [1, QUICK_RETRY_MS]);
+  for (let second = 1; second <= 20; second += 1) {
+    state = reduce(state, { kind: 'error', httpStatus: 503 }, T + second * 1_000, T + second * 1_000, true);
+  }
+  assert.deepEqual([state.failures, state.nextCheckAt - T], [2, QUICK_RETRY_MS]);
+  state = reduce(state, { kind: 'error', httpStatus: 503 }, T + 31_000, T + 31_000, true);
+  assert.deepEqual([state.failures, state.nextCheckAt - (T + 31_000)], [2, POLL_MS]);
+  state = reduce(state, { kind: 'error', httpStatus: 503 }, T + 91_000, T + 91_000);
+  assert.deepEqual([state.failures, state.nextCheckAt - (T + 91_000)], [3, 2 * POLL_MS]);
+});
+
+test('a first user-triggered failure counts like any other', () => {
+  const state = reduce(ok(9), { kind: 'offline' }, T + 5_000, T + 5_000, true);
+  assert.deepEqual([state.failures, state.nextCheckAt - (T + 5_000)], [1, QUICK_RETRY_MS]);
+});
+
+test('a user-triggered rate limit answer is obeyed in full', () => {
+  const failing = reduce(ok(9), { kind: 'offline' }, T, T);
+  const limited = reduce(failing, { kind: 'rateLimited', retryAfterMs: 600_000 }, T + 1_000, T + 1_000, true);
+  assert.equal(limited.nextCheckAt - (T + 1_000), 600_000);
 });

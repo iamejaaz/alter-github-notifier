@@ -362,6 +362,18 @@ export const scenarios = [
       assert.match(badge.title, /^GitHub is not answering \(HTTP 503\)\. Next check at /);
       assert.deepEqual(waits, [60, 120, 240]);
       context.step('HTTP 503: first failure keeps the count, then "?" and the wait doubles: 60s, 120s, 240s');
+
+      const sent = github.requests.filter((request) => request.query !== '').length;
+      for (let reload = 0; reload < 3; reload += 1) {
+        await tab.reload();
+        await settle(tab);
+      }
+      await session.control.bringToFront();
+      await sleep(1500);
+      const after = await session.badge();
+      assert.equal(github.requests.filter((request) => request.query !== '').length, sent);
+      assert.deepEqual([after.state.failures, after.state.nextCheckAt], [badge.state.failures, badge.state.nextCheckAt]);
+      context.step('while GitHub fails: reloading and leaving the notifications tab sent no extra request and did not move the next check');
     },
   },
 ];

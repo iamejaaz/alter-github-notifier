@@ -4,6 +4,7 @@ export const MAX_BACKOFF_MS = 30 * 60_000;
 export const MAX_WAIT_MS = 60 * 60_000;
 export const MIN_GAP_MS = 2_000;
 const EARLY_MS = 1_500;
+const SLOW_RETRY = ['error', 'unreadable'];
 
 export const INITIAL_STATE = Object.freeze({
   status: 'unknown',
@@ -25,9 +26,11 @@ export function backoffMs(failures) {
   return Math.min(POLL_MS * 2 ** Math.max(0, failures - 1), MAX_BACKOFF_MS);
 }
 
-export function reduce(previous, result, startedAt, now) {
+export function reduce(previous, result, startedAt, now, forced = false) {
   const base = { ...INITIAL_STATE, ...previous, checkedAt: now, httpStatus: null, reason: null };
-  const failures = base.failures + 1;
+  const again = forced && base.failures > 0;
+  const failures = again ? Math.max(base.failures, 2) : base.failures + 1;
+  const retryAt = (wait) => (again && base.nextCheckAt > now ? Math.min(base.nextCheckAt, now + wait) : now + wait);
 
   switch (result.kind) {
     case 'count':
@@ -47,7 +50,7 @@ export function reduce(previous, result, startedAt, now) {
         ...base,
         status: 'offline',
         failures,
-        nextCheckAt: now + (failures === 1 ? QUICK_RETRY_MS : POLL_MS),
+        nextCheckAt: retryAt(failures === 1 ? QUICK_RETRY_MS : POLL_MS),
       };
     case 'error':
       return {
@@ -55,7 +58,7 @@ export function reduce(previous, result, startedAt, now) {
         status: 'error',
         failures,
         httpStatus: result.httpStatus ?? null,
-        nextCheckAt: now + (failures === 1 ? QUICK_RETRY_MS : backoffMs(failures - 1)),
+        nextCheckAt: retryAt(failures === 1 ? QUICK_RETRY_MS : backoffMs(failures - 1)),
       };
     case 'rateLimited':
       return {
@@ -71,15 +74,16 @@ export function reduce(previous, result, startedAt, now) {
         count: null,
         failures,
         reason: result.reason ?? null,
-        nextCheckAt: now + backoffMs(failures),
+        nextCheckAt: retryAt(backoffMs(failures)),
       };
   }
 }
 
 export function isDue(state, now, forced) {
   if (state.nextCheckAt - now > MAX_WAIT_MS) return true;
-  if (forced && state.status !== 'rateLimited') return true;
-  return now + EARLY_MS >= state.nextCheckAt;
+  if (now + EARLY_MS >= state.nextCheckAt) return true;
+  if (!forced || state.status === 'rateLimited') return false;
+  return !SLOW_RETRY.includes(state.status) || now - state.checkedAt >= QUICK_RETRY_MS;
 }
 
 export function gapMs(state, now) {

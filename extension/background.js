@@ -47,7 +47,7 @@ async function runCheck(freshSince) {
 
   lastRequestAt = performance.now();
   const startedAt = Date.now();
-  const next = reduce(state, await checkWeb(), startedAt, Date.now());
+  const next = reduce(state, await checkWeb(), startedAt, Date.now(), forced);
   await chrome.storage.local.set({ state: next });
   await render(next);
   await chrome.alarms.create(POLL_ALARM, { when: next.nextCheckAt, periodInMinutes: POLL_MINUTES });
