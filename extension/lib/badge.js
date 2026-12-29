@@ -12,8 +12,8 @@ function clock(time) {
 }
 
 function shortCount(count, atLeast) {
-  if (count > 9999) return `${Math.min(99, Math.floor(count / 1000))}k+`;
-  return atLeast && count < 1000 ? `${count}+` : String(count);
+  if (count > 9999 || (atLeast && count > 999)) return `${Math.min(99, Math.floor(count / 1000))}k+`;
+  return `${count}${atLeast ? '+' : ''}`;
 }
 
 function countSentence(count, atLeast) {

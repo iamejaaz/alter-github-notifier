@@ -91,7 +91,7 @@ export const scenarios = [
       context.step('large counts: 1234 and 12k+, exact number in the tooltip');
 
       github.state.label = '5,000+';
-      await expectCount(session, github, 5000, { text: '5000', title: 'More than 5,000 unread GitHub notifications' });
+      await expectCount(session, github, 5000, { text: '5k+', title: 'More than 5,000 unread GitHub notifications' });
       github.state.label = undefined;
 
       github.state.web = 'selectAllOnly';

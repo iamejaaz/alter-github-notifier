@@ -32,7 +32,8 @@ test('large counts stay within four characters, exact number in the tooltip', ()
 
 test('a lower bound shows a plus where it fits and says more than', () => {
   assert.deepEqual([counted(99, true).text, counted(99, true).title], ['99+', 'More than 99 unread GitHub notifications']);
-  assert.deepEqual([counted(5000, true).text, counted(5000, true).title], ['5000', 'More than 5,000 unread GitHub notifications']);
+  assert.deepEqual([counted(999, true).text, counted(1000, true).text], ['999+', '1k+']);
+  assert.deepEqual([counted(5000, true).text, counted(5000, true).title], ['5k+', 'More than 5,000 unread GitHub notifications']);
   assert.deepEqual([counted(0, true).text, counted(0, true).title], ['0+', 'More than 0 unread GitHub notifications']);
 });
 
