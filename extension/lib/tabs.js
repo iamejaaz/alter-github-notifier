@@ -1,7 +1,5 @@
 import { LOGIN_URL, NOTIFICATIONS_URL } from './web.js';
 
-const EMPTY = Object.freeze({ notifications: [], viewing: {} });
-
 let cache = null;
 let chain = Promise.resolve();
 
@@ -20,7 +18,7 @@ async function openNow() {
 async function tracked() {
   if (!cache) {
     const { tabs } = await chrome.storage.session.get('tabs');
-    if (tabs) cache = { ...EMPTY, ...tabs };
+    if (tabs) cache = tabs;
     else await track(await openNow());
   }
   return cache;
