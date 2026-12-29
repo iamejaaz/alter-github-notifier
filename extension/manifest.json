@@ -4,6 +4,7 @@
   "description": "Shows your unread GitHub notification count on the toolbar. Click to open your notifications. No token needed.",
   "version": "1.0.0",
   "minimum_chrome_version": "120",
+  "incognito": "not_allowed",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
