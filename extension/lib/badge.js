@@ -7,8 +7,10 @@ export const COLORS = Object.freeze({
   text: '#ffffff',
 });
 
-function clock(time) {
-  return new Date(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function clock(time, now) {
+  const today = new Date(time).toDateString() === new Date(now).toDateString();
+  const day = today ? {} : { month: 'short', day: 'numeric' };
+  return new Date(time).toLocaleString([], { ...day, hour: 'numeric', minute: '2-digit' });
 }
 
 function shortCount(count, atLeast) {
@@ -23,13 +25,15 @@ function countSentence(count, atLeast) {
   return `${number} unread GitHub notification${count === 1 ? '' : 's'}`;
 }
 
-function lastKnown(state, formatTime) {
+function lastKnown(state, at) {
   if (state.count === null) return '';
   const number = state.count.toLocaleString('en-US');
-  return ` Last count: ${state.atLeast ? 'more than ' : ''}${number} at ${formatTime(state.countAt)}.`;
+  return ` Last count: ${state.atLeast ? 'more than ' : ''}${number} at ${at(state.countAt)}.`;
 }
 
 export function badgeFor(state, now, formatTime = clock) {
+  const at = (time) => formatTime(time, now);
+
   if (state.status === 'ok' || isGrace(state, now)) {
     return {
       text: state.count === 0 && !state.atLeast ? '' : shortCount(state.count, state.atLeast),
@@ -53,19 +57,19 @@ export function badgeFor(state, now, formatTime = clock) {
       return {
         text: 'off',
         color: COLORS.muted,
-        title: `Offline. Cannot reach GitHub.${lastKnown(state, formatTime)}`,
+        title: `Offline. Cannot reach GitHub.${lastKnown(state, at)}`,
       };
     case 'rateLimited':
       return {
         text: '?',
         color: COLORS.muted,
-        title: `GitHub asked to slow down. Next check at ${formatTime(state.nextCheckAt)}.${lastKnown(state, formatTime)}`,
+        title: `GitHub asked to slow down. Next check at ${at(state.nextCheckAt)}.${lastKnown(state, at)}`,
       };
     case 'error':
       return {
         text: '?',
         color: COLORS.muted,
-        title: `GitHub is not answering${state.httpStatus ? ` (HTTP ${state.httpStatus})` : ''}. Next check at ${formatTime(state.nextCheckAt)}.${lastKnown(state, formatTime)}`,
+        title: `GitHub is not answering${state.httpStatus ? ` (HTTP ${state.httpStatus})` : ''}. Next check at ${at(state.nextCheckAt)}.${lastKnown(state, at)}`,
       };
     default:
       return {

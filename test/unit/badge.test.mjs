@@ -87,3 +87,13 @@ test('every state has a tooltip and a badge of at most four characters', () => {
     assert.ok(shown.text.length <= 4);
   }
 });
+
+test('times in the tooltip say the day when it is not today', () => {
+  const noon = new Date(2026, 11, 29, 12, 0).getTime();
+  const state = (countAt) => ({ ...INITIAL_STATE, status: 'offline', failures: 2, count: 14, countAt, checkedAt: noon });
+  const today = badgeFor(state(noon - 60 * 60_000), noon).title;
+  const yesterday = badgeFor(state(noon - 26 * 60 * 60_000), noon).title;
+  assert.match(today, /Last count: 14 at 11[:.]00/);
+  assert.doesNotMatch(today, /28|29/);
+  assert.match(yesterday, /Last count: 14 at .*28/);
+});
