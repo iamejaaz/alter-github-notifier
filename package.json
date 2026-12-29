@@ -10,6 +10,7 @@
     "test:unit": "node --test test/unit/*.test.mjs",
     "test:e2e": "node test/e2e/run.mjs",
     "test:live": "node test/e2e/live.mjs",
+    "fixtures": "node tools/make-fixtures.mjs",
     "icons": "node tools/make-icons.mjs",
     "preview": "node tools/preview-badges.mjs"
   },

@@ -9,12 +9,19 @@
   <style>body{font:14px system-ui;margin:0}.side{float:left;width:240px;padding:16px}.main{margin-left:272px;padding:16px}li{list-style:none}</style>
 </head>
 <body class="logged-in env-production">
-  
+  <header class="AppHeader">
+    <a href="/notifications" aria-label="Notifications" class="prc-Button-ButtonBase appHeaderButton"><svg aria-hidden="true" height="16" width="16"></svg></a>
+    <nav aria-label="Breadcrumbs"><a href="/notifications" class="contextCrumb prc-Breadcrumbs-Item">Notifications</a></nav>
+  </header>
   <div class="main">
-    <div class="blankslate js-notifications-blankslate">
-      <h3 class="blankslate-heading">All caught up!</h3>
-      <p>Take a break, write some code, do what you do best.</p>
+    <div class="js-notifications-list js-socket-channel js-notifications-blankslate">
+      <div class="blankslate blankslate-spacious color-bg-default rounded-2">
+        <svg aria-hidden="true" height="24" width="24" class="octicon octicon-search blankslate-icon"></svg>
+        <h3 class="blankslate-heading">No results</h3>
+        <p class="blankslate-description">No notifications match this search.</p>
+      </div>
     </div>
+    <div class="js-notifications-list-paginator-counts"></div>
   </div>
 </body>
 </html>

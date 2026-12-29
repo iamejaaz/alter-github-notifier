@@ -23,8 +23,14 @@ function head(title, user) {
 </head>`;
 }
 
-function sideItem(label, href, count, active = false) {
-  const counter = count === null ? '' : `\n              <span class="count text-normal">${count}</span>`;
+const HEADER = `
+  <header class="AppHeader">
+    <a href="/notifications" aria-label="Notifications" class="prc-Button-ButtonBase appHeaderButton"><svg aria-hidden="true" height="16" width="16"></svg></a>
+    <nav aria-label="Breadcrumbs"><a href="/notifications" class="contextCrumb prc-Breadcrumbs-Item">Notifications</a></nav>
+  </header>`;
+
+function sideItem(label, href, count, active = false, counterClass = 'count text-normal') {
+  const counter = count === null ? '' : `\n              <span class="${counterClass}">${count}</span>`;
   return `
       <li class="ActionListItem${active ? ' ActionListItem--navActive' : ''}">
         <a id="item-${label.toLowerCase().replace(/\W+/g, '-')}" href="${href}" class="ActionListContent ActionListContent--visual16">
@@ -45,6 +51,10 @@ function sidebar(unreadLabel) {
       <ul class="ActionListWrap">${sideItem('Inbox', '/notifications', unreadLabel, true)}${sideItem('Saved', '/notifications?query=is%3Asaved', null)}${sideItem('Done', '/notifications?query=is%3Adone', null)}
       </ul>
       <ul class="js-notification-mobile-filters ActionListWrap">${sideItem('Assigned', '/notifications?query=reason%3Aassign', null)}${sideItem('Participating', '/notifications?query=reason%3Aparticipating', unreadLabel === null ? null : '3')}${sideItem('Review requested', '/notifications?query=reason%3Areview-requested', null)}
+      </ul>
+    </nav>
+    <nav aria-label="Notifications, narrow" class="d-md-none">
+      <ul class="ActionListWrap">${sideItem('Inbox', '/notifications', unreadLabel, true, 'Counter')}
       </ul>
     </nav>
   </div>`;
@@ -83,43 +93,39 @@ function list(total, totalLabel, shown, padding) {
 }
 
 const BLANK = `
-    <div class="blankslate js-notifications-blankslate">
-      <h3 class="blankslate-heading">All caught up!</h3>
-      <p>Take a break, write some code, do what you do best.</p>
+    <div class="js-notifications-list js-socket-channel js-notifications-blankslate">
+      <div class="blankslate blankslate-spacious color-bg-default rounded-2">
+        <svg aria-hidden="true" height="24" width="24" class="octicon octicon-search blankslate-icon"></svg>
+        <h3 class="blankslate-heading">No results</h3>
+        <p class="blankslate-description">No notifications match this search.</p>
+      </div>
     </div>`;
 
-export function notificationsPage(unread, { label = unread.toLocaleString('en-US'), padding = 0 } = {}) {
-  const body =
-    unread === 0
-      ? sidebar(null) + `\n  <div class="main">${BLANK}\n  </div>`
-      : sidebar(label) + `\n  <div class="main">${list(unread, label, Math.min(unread, 25), padding)}\n  </div>`;
+const PAGINATOR = `
+    <div class="js-notifications-list-paginator-counts"></div>`;
+
+export function notificationsPage(unread, { label = unread.toLocaleString('en-US'), padding = 0, withSidebar = true } = {}) {
+  const side = withSidebar ? sidebar(unread === 0 ? null : label) : '';
+  const main = unread === 0 ? BLANK : list(unread, label, Math.min(unread, 25), padding);
   return `${head('Notifications', USER)}
-<body class="logged-in env-production">${body}
+<body class="logged-in env-production">${HEADER}${side}
+  <div class="main">${main}${PAGINATOR}
+  </div>
 </body>
 </html>
 `;
 }
 
 export function inboxCounterMissingPage(unread) {
-  return notificationsPage(unread).replace(/\n\s*<span class="count text-normal">[^<]*<\/span>/g, '');
+  return notificationsPage(unread).replace(/\n\s*<span class="(?:count text-normal|Counter)">[^<]*<\/span>/g, '');
 }
 
 export function noTotalsPage(unread) {
   return inboxCounterMissingPage(unread).replace(/<button[^>]*js-notifications-mark-all[\s\S]*?<\/button>/, '');
 }
 
-export function paginatorOnlyPage(unread) {
-  const shown = Math.min(unread, 25);
-  const paginator = `
-    <nav class="paginate-container" aria-label="Pagination">
-      <div class="js-notifications-list-paginator-counts f6 color-fg-muted"><strong>1</strong>-<strong>${shown}</strong> of ${unread}</div>
-      <a aria-label="Next" href="/notifications?query=is%3Aunread&after=Y3Vyc29yOjI1">Next</a>
-    </nav>`;
-  return noTotalsPage(unread).replace('\n  </div>\n</body>', `${paginator}\n  </div>\n</body>`);
-}
-
 export function zeroWithoutSidebarPage() {
-  return notificationsPage(0).replace(/<div class="side">[\s\S]*?<\/nav>\s*<\/div>/, '');
+  return notificationsPage(0, { withSidebar: false });
 }
 
 export function zeroCounterPage() {

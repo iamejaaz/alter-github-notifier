@@ -62,18 +62,6 @@ function selectAllCount(html) {
   return null;
 }
 
-function paginatorCount(html) {
-  const open = /<[a-z]+\b[^>]*>/gi;
-  let match;
-  while ((match = open.exec(html))) {
-    if (!hasClass(match[0], 'js-notifications-list-paginator-counts')) continue;
-    const text = plain(html.slice(open.lastIndex, open.lastIndex + 600));
-    const total = /^(?:[\d,]+\s*[-\u2013]\s*[\d,]+\s+)?of\s+([\d,]+\+?)(?!\S)/i.exec(text);
-    return total ? parseCount(total[1]) : null;
-  }
-  return null;
-}
-
 function hasBlankSlate(html) {
   return /class\s*=\s*["'][^"']*\bjs-notifications-blankslate\b/.test(html);
 }
@@ -104,16 +92,14 @@ export function readNotificationsPage(html, { complete }) {
   const selectAll = selectAllCount(html);
   if (selectAll) return { kind: 'count', ...selectAll, via: 'select-all' };
 
-  const paginator = paginatorCount(html);
-  if (paginator) return { kind: 'count', ...paginator, via: 'paginator' };
-
   const signedIn = signedInUser(html);
   if (signedIn === false || isLoginPage(html)) return { kind: 'signedOut' };
 
   if (!complete) return { kind: 'unreadable', reason: 'incomplete' };
   if (inbox.hasCounter) return { kind: 'unreadable', reason: 'bad-counter' };
   if (hasListItems(html)) return { kind: 'unreadable', reason: 'no-total' };
-  if (!inbox.found && !hasBlankSlate(html)) return { kind: 'unreadable', reason: 'no-inbox-link' };
+  if (!inbox.found) return { kind: 'unreadable', reason: 'no-inbox-link' };
+  if (!hasBlankSlate(html)) return { kind: 'unreadable', reason: 'no-empty-list' };
   if (signedIn !== true || !/<\/html\s*>/i.test(html)) return { kind: 'unreadable', reason: 'not-confirmed' };
   return { kind: 'count', count: 0, atLeast: false, via: 'empty' };
 }

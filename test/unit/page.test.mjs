@@ -41,29 +41,19 @@ test('sidebar counter missing: falls back to the select-all total', () => {
   assert.deepEqual(read('select-all-only.html'), counted(12, 'select-all'));
 });
 
-test('sidebar counter and select-all missing: falls back to the paginator total', () => {
-  assert.deepEqual(read('paginator-only.html'), counted(137, 'paginator'));
+test('zero unread page without the Inbox item: unreadable, not zero', () => {
+  assert.deepEqual(read('zero-without-sidebar.html'), { kind: 'unreadable', reason: 'no-inbox-link' });
 });
 
-test('paginator text forms', () => {
-  const page = (text) =>
-    `<html><head><meta name="user-login" content="octo-example"></head><body><li class="notifications-list-item"></li><div class="js-notifications-list-paginator-counts">${text}</div></body></html>`;
-  const total = (text) => readNotificationsPage(page(text), { complete: true });
-  assert.deepEqual(total('1-25 of 1,204'), counted(1204, 'paginator'));
-  assert.deepEqual(total('<span>26</span>\u2013<span>50</span> <span>of 77</span>'), counted(77, 'paginator'));
-  assert.deepEqual(total('of 9'), counted(9, 'paginator'));
-  assert.deepEqual(total('1-25 of 1000+'), counted(1000, 'paginator', true));
-  assert.deepEqual(total('1-25 of many'), { kind: 'unreadable', reason: 'no-total' });
-  assert.deepEqual(total('page 1 of 3x'), { kind: 'unreadable', reason: 'no-total' });
+test('no counter, no list items and no empty-list marker: unreadable, not zero', () => {
+  const html = fixture('zero.html').replace(' js-notifications-blankslate', '');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-empty-list' });
 });
 
-test('zero unread without a sidebar: the empty-state marker is enough', () => {
-  assert.deepEqual(read('zero-without-sidebar.html'), counted(0, 'empty'));
-});
-
-test('no sidebar and no empty-state marker: unreadable, not zero', () => {
-  const html = fixture('zero-without-sidebar.html').replace('js-notifications-blankslate', '');
-  assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-inbox-link' });
+test('the header and breadcrumb links to /notifications are not the Inbox item', () => {
+  const html = fixture('many.html');
+  assert.ok(html.indexOf('appHeaderButton') < html.indexOf('Inbox'));
+  assert.deepEqual(readNotificationsPage(html.replace(/<nav aria-label="Notifications[\s\S]*?<\/nav>/g, ''), { complete: true }), counted(37, 'select-all'));
 });
 
 test('list items but no total anywhere: unreadable, not zero', () => {
