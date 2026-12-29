@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import { browsers, newProfile, open, removeProfile } from './harness.mjs';
 
+const found = browsers();
+if (found.length === 0) {
+  console.error('No browser found. Set CHROME_PATH or BRAVE_PATH.');
+  process.exit(1);
+}
 let failed = false;
-for (const browser of browsers()) {
+for (const browser of found) {
   const profile = newProfile();
   let session;
   try {
