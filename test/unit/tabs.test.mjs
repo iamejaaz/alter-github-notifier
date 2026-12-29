@@ -35,6 +35,7 @@ globalThis.chrome = {
 };
 
 const tabs = await import('../../extension/lib/tabs.js');
+const createTab = chrome.tabs.create;
 
 const INBOX = 'https://github.com/notifications';
 const THREAD = 'https://github.com/example-org/widgets/pull/101';
@@ -44,6 +45,7 @@ beforeEach(async () => {
   calls.length = 0;
   for (const id of [1, 2, 3, 4]) await tabs.tabRemoved(id);
   chrome.tabs.query = async () => [];
+  chrome.tabs.create = createTab;
 });
 
 test('which URLs are the notifications inbox', () => {
@@ -170,6 +172,28 @@ test('signed out: click reuses an open sign-in tab, else opens the sign-in page'
   ];
   await tabs.openLogin({ id: 5, windowId: 1 });
   assert.deepEqual(calls, [['activate', 7], ['focus-window', 1]]);
+});
+
+test('a second click while the new tab is still loading goes to that tab', async () => {
+  const open = [];
+  chrome.tabs.query = async () => open;
+  chrome.tabs.create = async ({ url }) => {
+    calls.push(['create', url]);
+    open.push({ id: 21, windowId: 1, url: '', pendingUrl: url, status: 'loading' });
+  };
+  await Promise.all([tabs.openNotifications({ id: 5, windowId: 1 }), tabs.openNotifications({ id: 5, windowId: 1 })]);
+  assert.deepEqual(calls, [['create', INBOX], ['activate', 21], ['focus-window', 1]]);
+});
+
+test('a second click on the sign-in badge goes to the sign-in tab that is still loading', async () => {
+  const open = [];
+  chrome.tabs.query = async () => open;
+  chrome.tabs.create = async ({ url }) => {
+    calls.push(['create', new URL(url).pathname]);
+    open.push({ id: 22, windowId: 1, url: '', pendingUrl: url, status: 'loading' });
+  };
+  await Promise.all([tabs.openLogin({ id: 5, windowId: 1 }), tabs.openLogin({ id: 5, windowId: 1 })]);
+  assert.deepEqual(calls, [['create', '/login'], ['activate', 22], ['focus-window', 1]]);
 });
 
 test('inbox tabs that were open before the extension started are tracked', async () => {

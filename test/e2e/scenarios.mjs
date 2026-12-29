@@ -115,9 +115,11 @@ export const scenarios = [
       await sleep(300);
 
       await session.control.bringToFront();
-      await session.clickIcon(session.control);
-      await waitFor(() => session.tabs(), (tabs) => count(tabs, NOTIFICATIONS) === 1, { what: 'notifications tab' });
-      context.step('no notifications tab open: click opens https://github.com/notifications');
+      await Promise.all([session.clickIcon(session.control), session.clickIcon(session.control)]);
+      await waitFor(() => session.tabs(), (tabs) => count(tabs, NOTIFICATIONS) >= 1, { what: 'notifications tab' });
+      await sleep(1500);
+      assert.equal(count(session.tabs(), NOTIFICATIONS), 1);
+      context.step('no notifications tab open: a double click opens https://github.com/notifications once');
 
       const opened = session.context.pages().find((page) => page.url() === NOTIFICATIONS);
       await session.control.bringToFront();

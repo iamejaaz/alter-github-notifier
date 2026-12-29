@@ -1,7 +1,5 @@
 import { LOGIN_URL, NOTIFICATIONS_URL } from './web.js';
 
-const NOTIFICATIONS_MATCH = 'https://github.com/notifications*';
-const LOGIN_MATCH = 'https://github.com/login*';
 const EMPTY = Object.freeze({ notifications: [], viewing: {} });
 
 let cache = null;
@@ -14,7 +12,7 @@ function serial(task) {
 }
 
 async function openNow() {
-  const open = (await chrome.tabs.query({ url: NOTIFICATIONS_MATCH })).filter((tab) => isNotificationsUrl(tab.url));
+  const open = await tabsAt('/notifications');
   const viewing = open.filter((tab) => tab.active).map((tab) => [tab.windowId, tab.id]);
   return { notifications: open.map((tab) => tab.id), viewing: Object.fromEntries(viewing) };
 }
@@ -55,6 +53,10 @@ export function isNotificationsUrl(url) {
   return githubPath(url) === '/notifications';
 }
 
+async function tabsAt(path) {
+  return (await chrome.tabs.query({})).filter((tab) => githubPath(tab.url || tab.pendingUrl) === path);
+}
+
 async function focusOne(tabs, clickedTab) {
   const target =
     tabs.find((tab) => tab.id === clickedTab?.id) ??
@@ -70,16 +72,18 @@ async function focusOne(tabs, clickedTab) {
   }
 }
 
-export async function openNotifications(clickedTab) {
-  const open = (await chrome.tabs.query({ url: NOTIFICATIONS_MATCH })).filter((tab) => isNotificationsUrl(tab.url));
-  const target = await focusOne(open, clickedTab);
-  if (target) await chrome.tabs.reload(target.id).catch(() => {});
-  else await chrome.tabs.create({ url: NOTIFICATIONS_URL });
+export function openNotifications(clickedTab) {
+  return serial(async () => {
+    const target = await focusOne(await tabsAt('/notifications'), clickedTab);
+    if (!target) await chrome.tabs.create({ url: NOTIFICATIONS_URL });
+    else if (target.url) await chrome.tabs.reload(target.id).catch(() => {});
+  });
 }
 
-export async function openLogin(clickedTab) {
-  const open = (await chrome.tabs.query({ url: LOGIN_MATCH })).filter((tab) => githubPath(tab.url) === '/login');
-  if (!(await focusOne(open, clickedTab))) await chrome.tabs.create({ url: LOGIN_URL });
+export function openLogin(clickedTab) {
+  return serial(async () => {
+    if (!(await focusOne(await tabsAt('/login'), clickedTab))) await chrome.tabs.create({ url: LOGIN_URL });
+  });
 }
 
 export function tabUpdated(tabId, change, tab) {
