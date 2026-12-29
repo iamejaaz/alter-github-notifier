@@ -419,6 +419,19 @@ export const scenarios = [
       assert.equal(github.requests.filter((request) => request.query !== '').length, sent);
       assert.deepEqual([after.state.failures, after.state.nextCheckAt], [badge.state.failures, badge.state.nextCheckAt]);
       context.step('while GitHub fails: reloading and leaving the notifications tab sent no extra request and did not move the next check');
+
+      github.state.web = 'rateLimited';
+      github.state.retryAfter = 600;
+      await session.pollNow();
+      const limited = checks(github).length;
+      await session.close();
+      context.sessions.length = 0;
+      const restarted = await context.open();
+      const drawn = await restarted.waitBadge((value) => value.text === '?', { timeout: 10_000 });
+      assert.equal(drawn.status, 'rateLimited');
+      await sleep(3000);
+      assert.equal(checks(github).length, limited);
+      context.step('browser restarted during a rate limit wait: badge "?" is drawn from the stored state, no request');
     },
   },
 
