@@ -132,3 +132,39 @@ test('timeout is offline', async () => {
   answer(new DOMException('The operation timed out.', 'TimeoutError'));
   assert.deepEqual(await checkWeb(), { kind: 'offline' });
 });
+
+function realLayout(unread) {
+  const page = notificationsPage(unread, { padding: 30_000 })
+    .replace('<body', `<p>${'x'.repeat(75_000)}</p><body`)
+    .replace('<div class="main">', `<div class="main"><p>${'y'.repeat(100_000)}</p>`);
+  return { page, counter: page.indexOf('</nav>'), rows: page.indexOf('notifications-list-item') };
+}
+
+test('the download stops soon after the Inbox number, long before the first row', async () => {
+  const { page, counter, rows } = realLayout(137);
+  assert.ok(counter > 75_000 && rows - counter > 100_000);
+  for (const size of [1_460, 16_384, 65_536]) {
+    const { response, stats } = streamed(page, size);
+    answer(response);
+    assert.deepEqual(await checkWeb(), { kind: 'count', count: 137, atLeast: false, via: 'inbox' });
+    assert.equal(stats.cancelled, true);
+    assert.ok(stats.pulled * size <= counter + 16_384 + 2 * size, `${size}: read ${stats.pulled * size} of ${page.length}`);
+  }
+});
+
+test('a connection that drops after the Inbox number still gives the count', async () => {
+  const { page, counter } = realLayout(137);
+  const size = 16_384;
+  answer(streamed(page, size, { failAfter: Math.ceil(counter / size) + 3 }).response);
+  assert.deepEqual(await checkWeb(), { kind: 'count', count: 137, atLeast: false, via: 'inbox' });
+});
+
+test('a page that never ends is given up at the size limit', async () => {
+  const { response, stats } = streamed(`<html><body>${'z'.repeat(2_100_000)}`, 65_536);
+  answer(response);
+  const before = process.cpuUsage();
+  assert.deepEqual(await checkWeb(), { kind: 'unreadable', reason: 'too-large' });
+  const used = process.cpuUsage(before);
+  assert.equal(stats.cancelled, true);
+  assert.ok((used.user + used.system) / 1000 < 2000, `${(used.user + used.system) / 1000} ms`);
+});

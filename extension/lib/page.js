@@ -100,10 +100,6 @@ function isLoginPage(html) {
   return /<form\b[^<>]*\saction\s*=\s*["']\/session["']/i.test(html);
 }
 
-export function hasStopMarker(html, from = 0) {
-  return html.indexOf(STOP_MARKER, Math.max(0, from - STOP_MARKER.length)) !== -1;
-}
-
 export function readNotificationsPage(html, { complete }) {
   const page = visible(html);
   const inbox = inboxLink(page);

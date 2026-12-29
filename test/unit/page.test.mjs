@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { hasStopMarker, readNotificationsPage } from '../../extension/lib/page.js';
+import { readNotificationsPage } from '../../extension/lib/page.js';
 
 const fixture = (name) => fs.readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const read = (name, complete = true) => readNotificationsPage(fixture(name), { complete });
@@ -99,7 +99,6 @@ test('a counter that is not a number: unreadable', () => {
 test('page cut before the list: count is still read from the sidebar', () => {
   const html = fixture('more-than-a-page.html');
   const cut = html.slice(0, html.indexOf('notifications-list-item') + 30);
-  assert.equal(hasStopMarker(cut), true);
   assert.deepEqual(readNotificationsPage(cut, { complete: false }), counted(137, 'inbox'));
 });
 
@@ -131,12 +130,6 @@ test('counts in other sidebar rows are not taken for the Inbox', () => {
     '$1\n<span class="count text-normal">3</span>$2',
   );
   assert.deepEqual(readNotificationsPage(html, { complete: true }), counted(0, 'empty'));
-});
-
-test('stop marker search is incremental', () => {
-  assert.equal(hasStopMarker('aaa notifications-list-item', 0), true);
-  assert.equal(hasStopMarker('aaa notifications-list-', 0), false);
-  assert.equal(hasStopMarker('aaa notifications-list-item', 23), true);
 });
 
 test('renamed counter and row classes: the count is still the number in the Inbox item', () => {
