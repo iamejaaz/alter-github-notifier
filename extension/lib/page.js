@@ -1,4 +1,4 @@
-const STOP_MARKER = 'notifications-list-item';
+const ROW_MARKER = 'notifications-list-item';
 const EMPTY_MARKER = 'js-notifications-blankslate';
 const HIDDEN = /<!--[\s\S]*?(?:-->|$)|<(script|style|template|noscript|textarea)\b[\s\S]*?(?:<\/\1\s*>|$)/gi;
 const MAX_TAG = 8_000;
@@ -53,7 +53,7 @@ function isInboxHref(href) {
 }
 
 function inboxLink(html) {
-  const inbox = { found: false, counter: null, unreadCounter: false };
+  const inbox = { found: false, counter: null, badCounter: false };
   for (const link of tags(html, 'a')) {
     if (!isInboxHref(attr(link.tag, 'href'))) continue;
     const label = text(html, link);
@@ -63,7 +63,7 @@ function inboxLink(html) {
     if (!rest) continue;
     inbox.counter = parseCount(rest);
     if (inbox.counter) return inbox;
-    inbox.unreadCounter = true;
+    inbox.badCounter = true;
   }
   return inbox;
 }
@@ -101,8 +101,8 @@ export function readNotificationsPage(html, { complete }) {
   if (signedIn === false || isLoginPage(page)) return { kind: 'signedOut' };
 
   if (!complete) return { kind: 'unreadable', reason: 'incomplete' };
-  if (inbox.unreadCounter) return { kind: 'unreadable', reason: 'bad-counter' };
-  if (html.includes(STOP_MARKER)) return { kind: 'unreadable', reason: 'no-total' };
+  if (inbox.badCounter) return { kind: 'unreadable', reason: 'bad-counter' };
+  if (html.includes(ROW_MARKER)) return { kind: 'unreadable', reason: 'no-total' };
   if (!inbox.found) return { kind: 'unreadable', reason: 'no-inbox-link' };
   if (!hasClass(page, EMPTY_MARKER)) return { kind: 'unreadable', reason: 'no-empty-list' };
   if (signedIn !== true || !/<\/html\s*>/i.test(html)) return { kind: 'unreadable', reason: 'not-confirmed' };
