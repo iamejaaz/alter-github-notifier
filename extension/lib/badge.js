@@ -40,7 +40,7 @@ export function badgeFor(state, now, formatTime = clock) {
 
   switch (state.status) {
     case 'unknown':
-      return { text: '', color: COLORS.muted, title: 'Checking GitHub notifications' };
+      return { text: '\u2026', color: COLORS.muted, title: 'Checking GitHub notifications' };
     case 'signedOut':
       return { text: '!', color: COLORS.attention, title: 'Signed out of GitHub. Click to sign in.' };
     case 'noAccess':

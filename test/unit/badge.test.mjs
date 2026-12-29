@@ -8,8 +8,8 @@ const time = (at) => `t+${Math.round((at - T) / 60_000)}m`;
 const badge = (state) => badgeFor({ ...INITIAL_STATE, checkedAt: T, ...state }, T, time);
 const counted = (count, atLeast = false) => badge({ status: 'ok', count, atLeast, countAt: T });
 
-test('before the first check: no badge', () => {
-  assert.deepEqual(badge({}), { text: '', color: COLORS.muted, title: 'Checking GitHub notifications' });
+test('before the first check: a grey ellipsis, not an empty badge that would read as zero', () => {
+  assert.deepEqual(badge({}), { text: '\u2026', color: COLORS.muted, title: 'Checking GitHub notifications' });
 });
 
 test('zero: no badge', () => {
