@@ -172,3 +172,9 @@ test('a rate limit wait is never cut short', () => {
   assert.equal(isDue(limited, T + 299_000, true), false);
   assert.equal(isDue(limited, T + 300_000, false), true);
 });
+
+test('a clock that was set back does not hold up the next check', () => {
+  const state = reduce(ok(9), { kind: 'count', count: 9, atLeast: false }, T, T);
+  assert.equal(isDue(state, T - 30 * 60_000, false), true);
+  assert.equal(isDue(state, T - 30_000, false), false);
+});
