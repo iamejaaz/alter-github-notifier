@@ -39,6 +39,16 @@ function without(viewing, tabId) {
   return Object.fromEntries(Object.entries(viewing).filter(([, id]) => id !== tabId));
 }
 
+async function forget(tabId) {
+  const state = await tracked();
+  if (!state.notifications.includes(tabId)) return false;
+  await track({
+    notifications: state.notifications.filter((id) => id !== tabId),
+    viewing: without(state.viewing, tabId),
+  });
+  return true;
+}
+
 function githubPath(url) {
   if (!url) return null;
   try {
@@ -107,16 +117,7 @@ export function tabUpdated(tabId, change, tab) {
       return settled;
     }
 
-    if (wasNotifications) {
-      if (!settled) return false;
-      await track({
-        notifications: state.notifications.filter((id) => id !== tabId),
-        viewing: without(state.viewing, tabId),
-      });
-      return true;
-    }
-
-    return false;
+    return settled && forget(tabId);
   });
 }
 
@@ -135,13 +136,5 @@ export function tabActivated({ tabId, windowId }) {
 }
 
 export function tabRemoved(tabId) {
-  return serial(async () => {
-    const state = await tracked();
-    if (!state.notifications.includes(tabId)) return false;
-    await track({
-      notifications: state.notifications.filter((id) => id !== tabId),
-      viewing: without(state.viewing, tabId),
-    });
-    return true;
-  });
+  return serial(() => forget(tabId));
 }
