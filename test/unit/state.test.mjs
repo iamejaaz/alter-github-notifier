@@ -155,3 +155,13 @@ test('site access turned off forgets the count and looks again every minute', ()
   const next = reduce(ok(9), { kind: 'noAccess' }, T + 60_000, T + 60_010);
   assert.deepEqual([next.status, next.count, next.failures, next.nextCheckAt], ['noAccess', null, 0, T + 120_000]);
 });
+
+test('after a stretch with no connection, another kind of failure starts its own count', () => {
+  const offline = Array.from({ length: 10 }).reduce((state) => reduce(state, { kind: 'offline' }, T, T), ok(9));
+  assert.equal(offline.failures, 10);
+  const error = reduce(offline, { kind: 'error', httpStatus: 502 }, T, T);
+  assert.deepEqual([error.failures, error.nextCheckAt - T], [1, QUICK_RETRY_MS]);
+  assert.equal(reduce(offline, { kind: 'unreadable' }, T, T).nextCheckAt - T, POLL_MS);
+  assert.equal(reduce(offline, { kind: 'rateLimited', retryAfterMs: null }, T, T).nextCheckAt - T, POLL_MS);
+  assert.equal(reduce(error, { kind: 'offline' }, T, T).failures, 2);
+});

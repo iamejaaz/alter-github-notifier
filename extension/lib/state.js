@@ -28,8 +28,9 @@ export function backoffMs(failures) {
 
 export function reduce(previous, result, startedAt, now, forced = false) {
   const base = { ...INITIAL_STATE, ...previous, checkedAt: now, httpStatus: null, reason: null };
-  const again = forced && base.failures > 0;
-  const failures = again ? Math.max(base.failures, 2) : base.failures + 1;
+  const streak = base.status === 'offline' && result.kind !== 'offline' ? 0 : base.failures;
+  const again = forced && streak > 0;
+  const failures = again ? Math.max(streak, 2) : streak + 1;
   const retryAt = (wait) => (again && base.nextCheckAt > now ? Math.min(base.nextCheckAt, now + wait) : now + wait);
 
   switch (result.kind) {
