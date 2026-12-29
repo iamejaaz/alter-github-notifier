@@ -64,7 +64,7 @@ test('rate limited: unknown count and the next check time', () => {
 
 test('server error', () => {
   const shown = badge({ status: 'error', failures: 3, httpStatus: 503, nextCheckAt: T + 120_000 });
-  assert.deepEqual(shown, { text: '?', color: COLORS.muted, title: 'GitHub is not answering (HTTP 503). Next check at t+2m.' });
+  assert.deepEqual(shown, { text: '?', color: COLORS.muted, title: 'GitHub returned an error (HTTP 503). Next check at t+2m.' });
 });
 
 test('unreadable page is unknown, never zero', () => {

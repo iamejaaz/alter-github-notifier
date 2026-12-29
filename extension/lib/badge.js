@@ -69,7 +69,7 @@ export function badgeFor(state, now, formatTime = clock) {
       return {
         text: '?',
         color: COLORS.muted,
-        title: `GitHub is not answering${state.httpStatus ? ` (HTTP ${state.httpStatus})` : ''}. Next check at ${at(state.nextCheckAt)}.${lastKnown(state, at)}`,
+        title: `GitHub returned an error${state.httpStatus ? ` (HTTP ${state.httpStatus})` : ''}. Next check at ${at(state.nextCheckAt)}.${lastKnown(state, at)}`,
       };
     default:
       return {

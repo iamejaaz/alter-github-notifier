@@ -392,7 +392,7 @@ export const scenarios = [
         waits.push(Math.round((badge.state.nextCheckAt - badge.state.checkedAt) / 1000));
       }
       assert.deepEqual([badge.status, badge.text, badge.color], ['error', '?', GREY]);
-      assert.match(badge.title, /^GitHub is not answering \(HTTP 503\)\. Next check at /);
+      assert.match(badge.title, /^GitHub returned an error \(HTTP 503\)\. Next check at /);
       assert.deepEqual(waits, [60, 120, 240]);
       context.step('HTTP 503: first failure keeps the count, then "?" and the wait doubles: 60s, 120s, 240s');
 
