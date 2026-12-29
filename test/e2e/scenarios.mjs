@@ -288,8 +288,9 @@ export const scenarios = [
     name: 'browser restart',
     async run(context) {
       const { github } = context;
-      const { session } = await signedIn(context, 20);
+      const { session, tab } = await signedIn(context, 20);
       assert.equal((await session.badge()).text, '20');
+      await closeTab(github, tab);
       await session.close();
       context.sessions.length = 0;
 
