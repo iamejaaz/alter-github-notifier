@@ -5,9 +5,16 @@ import { checkWeb } from './lib/web.js';
 
 const POLL_ALARM = 'poll';
 const POLL_MINUTES = POLL_MS / 60_000;
+const WORKER_START = -1;
 
 let queue = Promise.resolve();
-let forcedWaiting = false;
+let lastRequestAt = WORKER_START;
+
+function enqueue(task) {
+  const run = queue.then(task);
+  queue = run.catch(() => {});
+  return run;
+}
 
 async function loadState() {
   const { state } = await chrome.storage.local.get('state');
@@ -24,19 +31,21 @@ async function render(state) {
   ]);
 }
 
-async function ensureAlarm() {
+async function wake() {
   if (!(await chrome.alarms.get(POLL_ALARM))) {
     await chrome.alarms.create(POLL_ALARM, { periodInMinutes: POLL_MINUTES });
   }
+  await render(await loadState());
 }
 
-async function runCheck(forced) {
+async function runCheck(freshSince) {
+  const forced = freshSince !== undefined;
+  if (forced && lastRequestAt > freshSince) return;
   const state = await loadState();
-  const due = isDue(state, Date.now(), forced);
-  if (due && forced) await new Promise((resolve) => setTimeout(resolve, gapMs(state, Date.now())));
-  if (forced) forcedWaiting = false;
-  if (!due) return;
+  if (!isDue(state, Date.now(), forced)) return;
+  if (forced) await new Promise((resolve) => setTimeout(resolve, gapMs(state, Date.now())));
 
+  lastRequestAt = performance.now();
   const startedAt = Date.now();
   const next = reduce(state, await checkWeb(), startedAt, Date.now());
   await chrome.storage.local.set({ state: next });
@@ -44,46 +53,26 @@ async function runCheck(forced) {
   await chrome.alarms.create(POLL_ALARM, { when: next.nextCheckAt, periodInMinutes: POLL_MINUTES });
 }
 
-function check(forced) {
-  if (forced && forcedWaiting) return queue;
-  if (forced) forcedWaiting = true;
-  const run = queue.then(() => runCheck(forced));
-  queue = run.catch(() => {
-    forcedWaiting = false;
-  });
-  return run;
+function check(freshSince) {
+  return enqueue(() => runCheck(freshSince));
 }
 
-async function start() {
-  await ensureAlarm();
-  await render(await loadState());
-  await check(true);
+function refresh(needed) {
+  return needed ? check(performance.now()) : undefined;
 }
 
-chrome.runtime.onInstalled.addListener(start);
-chrome.runtime.onStartup.addListener(start);
-
-chrome.alarms.onAlarm.addListener(() => check(false));
+chrome.runtime.onInstalled.addListener(() => check(WORKER_START));
+chrome.runtime.onStartup.addListener(() => check(WORKER_START));
+chrome.alarms.onAlarm.addListener(() => check());
 
 chrome.action.onClicked.addListener(async (tab) => {
-  const state = await loadState();
-  await (state.status === 'signedOut' ? openLogin(tab) : openNotifications(tab));
-  await check(true);
+  const { status } = await loadState();
+  await (status === 'signedOut' ? openLogin(tab) : openNotifications(tab));
 });
 
-chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
-  if (await tabUpdated(tabId, change, tab)) await check(true);
-});
+chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => refresh(await tabUpdated(tabId, change, tab)));
+chrome.tabs.onActivated.addListener(async (active) => refresh(await tabActivated(active)));
+chrome.tabs.onRemoved.addListener(async (tabId) => refresh(await tabRemoved(tabId)));
 
-chrome.tabs.onActivated.addListener(async (active) => {
-  if (await tabActivated(active)) await check(true);
-});
-
-chrome.tabs.onRemoved.addListener(async (tabId) => {
-  if (await tabRemoved(tabId)) await check(true);
-});
-
-ensureAlarm()
-  .then(loadState)
-  .then(render)
-  .then(() => check(false));
+enqueue(wake);
+check();

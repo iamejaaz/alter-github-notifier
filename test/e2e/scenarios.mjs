@@ -49,7 +49,9 @@ export const scenarios = [
       let badge = await session.waitBadge((value) => value.status === 'signedOut');
       assert.deepEqual([badge.text, badge.color, badge.title], ['!', AMBER, 'Signed out of GitHub. Click to sign in.']);
       assert.equal(github.requests.at(-1).signedIn, false);
-      context.step('signed out: badge "!" amber, tooltip says click to sign in');
+      await sleep(3000);
+      assert.equal(github.requests.filter((request) => request.query !== '').length, 1);
+      context.step('fresh install, signed out: one request, badge "!" amber, tooltip says click to sign in');
 
       await session.clickIcon(session.control);
       await waitFor(() => session.tabs(), (tabs) => tabs.includes(LOGIN), { what: 'login tab' });
@@ -250,9 +252,11 @@ export const scenarios = [
       const restarted = await context.open();
       const badge = await restarted.waitBadge((value) => value.text === '21', { timeout: 15_000 });
       assert.equal(badge.status, 'ok');
-      assert.ok(github.requests.length > before);
+      await sleep(3000);
+      const since = github.requests.slice(before).filter((request) => request.query !== '');
+      assert.equal(since.length, 1, JSON.stringify(since));
       assert.equal((await restarted.control.evaluate(() => chrome.alarms.get('poll'))).periodInMinutes, 1);
-      context.step('browser closed at 20 and started again: badge shows the new count 21 without any click');
+      context.step('browser closed at 20 and started again: one request, badge shows the new count 21 without any click');
     },
   },
 
