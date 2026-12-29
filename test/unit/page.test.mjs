@@ -208,3 +208,13 @@ test('a hidden block that never closes hides the rest of the page', () => {
   const html = fixture('many.html').replace('<body', '<template><body');
   assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-total' });
 });
+
+test('a page cut anywhere before the first row gives no count or the whole count', () => {
+  for (const [name, expected] of [['thousands.html', 1234], ['capped.html', 5000]]) {
+    const html = fixture(name);
+    for (let cut = 0; cut <= html.indexOf('notifications-list-item'); cut += 1) {
+      const result = readNotificationsPage(html.slice(0, cut), { complete: false });
+      if (result.kind === 'count') assert.equal(result.count, expected, `${name} cut at ${cut}`);
+    }
+  }
+});
