@@ -76,7 +76,7 @@ export function openNotifications(clickedTab) {
   return serial(async () => {
     const target = await focusOne(await tabsAt('/notifications'), clickedTab);
     if (!target) await chrome.tabs.create({ url: NOTIFICATIONS_URL });
-    else if (target.url) await chrome.tabs.reload(target.id).catch(() => {});
+    else if (target.url && !target.discarded) await chrome.tabs.reload(target.id).catch(() => {});
   });
 }
 

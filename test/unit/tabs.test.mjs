@@ -196,6 +196,12 @@ test('a second click on the sign-in badge goes to the sign-in tab that is still 
   assert.deepEqual(calls, [['create', '/login'], ['activate', 22], ['focus-window', 1]]);
 });
 
+test('a click on a sleeping inbox tab wakes it without a second load', async () => {
+  chrome.tabs.query = async () => [{ id: 8, windowId: 1, url: INBOX, discarded: true }];
+  await tabs.openNotifications({ id: 5, windowId: 1 });
+  assert.deepEqual(calls, [['activate', 8], ['focus-window', 1]]);
+});
+
 test('inbox tabs that were open before the extension started are tracked', async () => {
   delete store.tabs;
   chrome.tabs.query = async () => [
