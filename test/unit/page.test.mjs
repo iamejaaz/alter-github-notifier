@@ -138,3 +138,51 @@ test('stop marker search is incremental', () => {
   assert.equal(hasStopMarker('aaa notifications-list-', 0), false);
   assert.equal(hasStopMarker('aaa notifications-list-item', 23), true);
 });
+
+test('renamed counter and row classes: the count is still the number in the Inbox item', () => {
+  const html = fixture('many.html')
+    .replace(/count text-normal|Counter/g, 'prc-CounterLabel')
+    .replaceAll('notifications-list-item', 'thread-row');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), counted(37, 'inbox'));
+});
+
+test('an error box or a list that loads later in place of the list: unreadable, not zero', () => {
+  for (const replacement of ['<div class="flash flash-error">Something went wrong.</div>', '<include-fragment src="/notifications/list"></include-fragment>']) {
+    const html = fixture('zero.html').replace(/<div class="js-notifications-list[\s\S]*?<\/div>\s*<\/div>/, replacement);
+    assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'no-empty-list' });
+  }
+});
+
+test('two numbers in the Inbox item: unreadable', () => {
+  const html = fixture('zero-with-counter.html').replace('>0</span>', '>2</span> <span>39</span>');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), { kind: 'unreadable', reason: 'bad-counter' });
+});
+
+test('copies of the Inbox item inside comments, templates and scripts are ignored', () => {
+  const copy = '<a href="/notifications">Inbox <span class="count">5</span></a>';
+  for (const hidden of [`<!-- ${copy} -->`, `<template>${copy}</template>`, `<script>var t = '${copy}';</script>`, `<style>/* ${copy} */</style>`]) {
+    const html = fixture('many.html').replace('<body', `${hidden}<body`);
+    assert.deepEqual(readNotificationsPage(html, { complete: true }), counted(37, 'inbox'), hidden.slice(0, 12));
+  }
+});
+
+test('an Inbox item without a number does not hide a later one that has it', () => {
+  const html = fixture('many.html').replace('<span class="count text-normal">37</span>', '');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), counted(37, 'inbox'));
+});
+
+test('a select-all button without a number does not hide the one that has it', () => {
+  const html = fixture('select-all-only.html').replace('<div class="js-check-all-container">', '<div class="js-check-all-container"><button class="d-sm-none js-notifications-mark-all">Select all</button>');
+  assert.deepEqual(readNotificationsPage(html, { complete: true }), counted(12, 'select-all'));
+});
+
+test('broken markup is read in linear time', () => {
+  const size = 400_000;
+  for (const unit of ['<a ', '<a>', '<a href="/notifications">', '<', '<!-- ', '<script>', 'class="x ', '<button class="js-notifications-mark-all">']) {
+    const html = unit.repeat(Math.ceil(size / unit.length));
+    const before = process.cpuUsage();
+    assert.equal(readNotificationsPage(html, { complete: true }).kind, 'unreadable');
+    const used = process.cpuUsage(before);
+    assert.ok((used.user + used.system) / 1000 < 3000, `${unit}: ${(used.user + used.system) / 1000} ms`);
+  }
+});
