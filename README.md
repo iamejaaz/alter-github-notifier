@@ -74,7 +74,7 @@ GitHub can change that page at any time. If the count can no longer be read, the
 The browser grants site access for a whole site, not for one path, and calls it "read and change your data". What the extension does with it:
 
 - Its own requests go to one address only: `/notifications?query=is%3Aunread`. GitHub sees each one like you opening that page.
-- A click on the icon opens, focuses or reloads your notifications tab or the sign-in page. It changes nothing else on GitHub.
+- A click on the icon opens, focuses or reloads your notifications tab or the sign-in page. It changes nothing on GitHub.
 - It can see the address and title of open github.com tabs. It uses the address to find a notifications or sign-in tab, and it stores only the ids of notifications tabs and of their windows.
 
 It does not ask for the `tabs` permission, your browsing history or any other site. It cannot be turned on in private windows, because those have their own sign-in.
@@ -82,7 +82,7 @@ It does not ask for the `tabs` permission, your browsing history or any other si
 ## Privacy
 
 - Its only network request is the one to `github.com/notifications` described above.
-- It stores the unread count, the result and times of the last check, and until the browser closes the ids of your open notifications tabs and of their windows. It never stores your username, notification titles, repository names or addresses of pages you visit.
+- It stores the unread count and the result and times of the last check. Until the browser closes, it also stores the ids of your open notifications tabs and of their windows. It never stores your username, notification titles, repository names or addresses of pages you visit.
 - It shares nothing. No data goes to the developer or to anyone else.
 - No analytics, no tracking, no remote code, no third party code. The extension is plain JavaScript with no build step.
 
