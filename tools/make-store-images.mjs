@@ -28,7 +28,7 @@ function browser(state, tabs, body = '') {
     .join('');
   return `<div class="window">
     <div class="strip"><b></b><b></b><b></b>${strip}</div>
-    <div class="bar"><div class="address">${tabs.find(([, active]) => active)[2]}</div>${button(state, 30)}<u></u></div>
+    <div class="bar"><div class="address">${tabs.find(([, active]) => active)[2]}</div>${button(state, 36)}<u></u></div>
     <div class="page">${body}</div>
   </div>`;
 }
@@ -52,17 +52,18 @@ const css = `
   .strip{height:54px;background:#dfe1e5;display:flex;align-items:flex-end;padding-left:22px;gap:8px}
   .strip b{width:13px;height:13px;border-radius:50%;background:#b8bcc4;margin:0 0 20px}
   .strip b:nth-of-type(3){margin-right:18px}
-  .tab{height:40px;min-width:250px;padding:0 18px;border-radius:11px 11px 0 0;display:flex;align-items:center;gap:11px;font-size:16px;color:#4b5058}
+  .tab{height:40px;min-width:250px;padding:0 18px;border-radius:11px 11px 0 0;display:flex;align-items:center;gap:11px;font-size:20px;color:#4b5058}
   .tab.active{background:#fff;color:#1f2328}
   .tab i{width:16px;height:16px;border-radius:50%;background:#9aa0aa}
   .bar{height:64px;display:flex;align-items:center;padding:0 22px;gap:12px;border-bottom:1px solid #e4e6ea}
-  .address{flex:1;height:40px;border-radius:20px;background:#f1f3f4;display:flex;align-items:center;padding:0 20px;font-size:17px;color:#3c4043}
+  .address{flex:1;height:40px;border-radius:20px;background:#f1f3f4;display:flex;align-items:center;padding:0 20px;font-size:22px;color:#3c4043}
   .bar u{width:6px;height:26px;border-radius:3px;background:radial-gradient(circle,#8a9099 2.6px,transparent 3px) 0 0/6px 9px}
   .page{padding:34px 44px}
   .row{display:flex;align-items:center;gap:18px;height:58px;border-bottom:1px solid #eceef1}
   .row i{width:12px;height:12px;border-radius:50%;background:#0969da}
   .row s{height:14px;border-radius:7px;background:#e3e6ea}
-  .zoom{position:absolute;right:150px;top:236px;width:250px;height:250px;border-radius:50%;background:#fff;border:6px solid #7477ff;display:flex;align-items:center;justify-content:center;box-shadow:0 22px 60px rgba(0,0,0,.5)}
+  .zoom{position:absolute;right:205px;top:236px;width:250px;height:250px;border-radius:50%;background:#fff;border:6px solid #7477ff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .click .bar .button{border-radius:50%;box-shadow:0 0 0 4px #7477ff}
   .states{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:64px}
   .state{background:#fff;color:#1f2328;border-radius:18px;padding:52px 12px 44px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4)}
   .state h2{margin:26px 0 0;font-size:29px;line-height:1.2}
@@ -84,14 +85,14 @@ const images = [
     'screenshot-2',
     1280,
     800,
-    `<div class="shot"><h1>One click opens<br>your notifications</h1><p class="sub">If a notifications tab is already open,<br>the click goes to that tab.</p>
-      ${browser(counted(7), [['Notifications', true, 'github.com/notifications'], ['New Tab', false, '']], rows(5))}</div>`,
+    `<div class="shot click"><h1>One click opens<br>your notifications</h1><p class="sub">If a notifications tab is already open,<br>the click goes to that tab.</p>
+      ${browser(counted(7), [['Notifications', true, 'github.com/notifications'], ['New Tab', false, '']], rows(7))}</div>`,
   ],
   [
     'screenshot-3',
     1280,
     800,
-    `<div class="shot middle"><h1>It says so when it does not know</h1><p class="sub">It never shows zero as a guess.</p><div class="states">
+    `<div class="shot middle"><h1>The icon tells you when it does not know</h1><p class="sub">An empty icon is never a guess. It means nothing is unread.</p><div class="states">
       ${state(counted(7), '7 unread')}
       ${state(counted(0), 'None unread')}
       ${state(failed('signedOut'), 'Signed out')}
