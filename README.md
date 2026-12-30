@@ -111,3 +111,5 @@ The release file is `alter-github-notifier.zip`, made with `git archive --format
 ## Licence
 
 MIT
+
+This is an independent project. It is not affiliated with or endorsed by GitHub, Inc.
