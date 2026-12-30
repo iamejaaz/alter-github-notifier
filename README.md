@@ -21,7 +21,7 @@ If you are signed in to GitHub in this browser, the count shows within a few sec
 
 Good to know:
 
-- Keep Developer mode on. Chrome turns off extensions loaded this way while Developer mode is off, and Brave may do the same. If that happens, turn Developer mode on again. Do not click **Remove**.
+- Keep Developer mode on. While it is off, Chrome and Brave can turn off extensions loaded this way. If that happens, turn Developer mode on again and the extension comes back. Do not click **Remove**.
 - Do not move or delete the folder while the extension is loaded. To move it: click **Remove** on its card, move the folder, then **Load unpacked** from the new place.
 - To update: download the new `alter-github-notifier.zip` from the [releases page](https://github.com/iamejaaz/alter-github-notifier/releases), unpack it, and replace the old folder with the new one, same name and place. Then click the reload arrow on the extension's card. With a clone: `git pull`, then the reload arrow.
 - To remove: click **Remove** on the card. That also deletes what the extension stored.
