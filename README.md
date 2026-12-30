@@ -103,6 +103,8 @@ npm test
 
 `npm run icons` renders the icon PNGs from `assets/icon.svg`. `npm run preview` renders every badge state on light and dark toolbars.
 
+The release file is `alter-github-notifier.zip`, made with `git archive --format=zip -o ../alter-github-notifier.zip HEAD:extension`. Keep that name, because the Install link uses it.
+
 ## Licence
 
 MIT
