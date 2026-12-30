@@ -77,7 +77,7 @@ const images = [
     'screenshot-1',
     1280,
     800,
-    `<div class="shot"><h1>Unread GitHub notifications,<br>on your toolbar</h1><p class="sub">The number on the icon is your unread count.<br>No number means nothing is unread.</p>
+    `<div class="shot"><h1>Unread GitHub notifications,<br>on your toolbar</h1><p class="sub">The number on the icon is your unread count.<br>No badge means nothing is unread.</p>
       ${browser(counted(7), [['New Tab', true, 'Search or type a URL']], '')}<div class="zoom">${button(counted(7), 112)}</div></div>`,
   ],
   [
@@ -91,7 +91,7 @@ const images = [
     'screenshot-3',
     1280,
     800,
-    `<div class="shot middle"><h1>It says so when it does not know</h1><p class="sub">It never shows zero when the count could not be read.</p><div class="states">
+    `<div class="shot middle"><h1>It says so when it does not know</h1><p class="sub">It never shows zero as a guess.</p><div class="states">
       ${state(counted(7), '7 unread')}
       ${state(counted(0), 'None unread')}
       ${state(failed('signedOut'), 'Signed out')}

@@ -13,21 +13,22 @@ Upload `alter-github-notifier.zip` from the [latest release](https://github.com/
 **Description**
 
 ```
-Shows your unread GitHub notification count as a number on the toolbar icon. A click opens your notifications.
+The toolbar icon carries one number: how many unread GitHub notifications you have. It is checked once a minute, and a click takes you to them.
 
-There is nothing to set up: no token, no extra account, no server. You only need to be signed in to github.com in this browser.
+No token, no extra account, no server. You only need to be signed in to github.com in this browser. After installing, click the puzzle icon on the toolbar and pin this extension, so the number is always in view.
 
 What it does
-• Shows the unread count on the icon. No number means nothing is unread.
+• Shows the unread count on the icon. No badge means nothing is unread.
 • A click opens your notifications. If they are already open in a tab, the click goes to that tab and reloads it.
 • Checks once a minute, when the browser starts, and about 2 seconds after you open or leave that tab.
 • Shows "!" when you are signed out. A click then opens the sign-in page.
-• Shows "off" with no connection and "?" when the count could not be read. It never shows zero when it does not know.
+• Also shows "!" when you have turned off its access to the site. A click then opens its details page in the browser, where you can turn it on.
+• Shows "off" with no connection and "?" when the count could not be read. It never shows zero as a guess.
 
 What it reads and keeps
-• Once a minute it loads your own notifications page inside your browser, with the sign-in your browser already has, and reads the unread number from it.
-• It looks at the address of open tabs on that site, to find the tab it should go to.
-• It keeps the count and the check times in this browser only.
+• Once a minute it loads your own notifications page inside your browser, with the sign-in your browser already has. From it, it reads the unread number and whether you are signed in.
+• It looks at the address of open tabs on that site, to find the tab it should go to and to check again when you open or leave it.
+• It keeps, in this browser only: the count, the result and times of the last check and, until the browser closes, the ids of the tabs that have that page open and of their windows.
 • It sends nothing to the developer or to anyone else. No analytics, no tracking, no remote code.
 
 Open source under the MIT licence: https://github.com/iamejaaz/alter-github-notifier
@@ -66,19 +67,19 @@ https://github.com/iamejaaz/alter-github-notifier/issues
 **Single purpose**
 
 ```
-Shows the number of unread GitHub notifications as a badge on the toolbar icon. Once a minute the extension loads the user's own GitHub notifications page (https://github.com/notifications?query=is%3Aunread) inside the browser, with the GitHub sign-in the browser already has, and reads the unread number from that page. A click on the icon is a shortcut to that list: it opens the notifications page, or goes to the notifications tab that is already open. When the user is signed out of GitHub, the click opens the GitHub sign-in page. The extension does nothing else. It has no popup, no options page and no content scripts, and it sends no data to the developer or to anyone else.
+Shows the number of unread GitHub notifications as a badge on the toolbar icon. Once a minute the extension loads the user's own GitHub notifications page (https://github.com/notifications?query=is%3Aunread) inside the browser, with the GitHub sign-in the browser already has, and reads the unread number from that page. A click on the icon is a shortcut to the user's notifications: it opens https://github.com/notifications, or goes to the notifications tab that is already open and reloads it. When the user is signed out of GitHub, the click opens the GitHub sign-in page. When the user has turned off the extension's site access to github.com, the click opens the extension's own details page in the browser, where the access can be turned on. The extension does nothing else. It has no popup, no options page and no content scripts, and it sends no data to the developer or to anyone else.
 ```
 
 **Why `alarms`**
 
 ```
-The extension checks the unread count once a minute. The browser stops the service worker between checks, so an alarm is needed to wake it for the next check. When a check fails or GitHub asks to slow down, the same alarm is set to a later time.
+The extension checks the unread count once a minute. The browser stops the service worker between checks, so an alarm is needed to wake it for the next check. After a failed check the same alarm is set to the time of the next try: 30 seconds after a first connection or server error, and up to 5 minutes after repeated failures or when the page cannot be read. When GitHub asks to slow down (HTTP 429), it is set to the time GitHub gives, at least 1 minute and at most 1 hour.
 ```
 
 **Why `storage`**
 
 ```
-chrome.storage.local keeps the result of the last check: the unread count, the status (with the HTTP error code or the reason when a check failed), the times of the last and next check and the number of failed tries. The badge is drawn from this when the service worker starts again. chrome.storage.session keeps the ids of open GitHub notifications tabs and of their windows until the browser closes. Nothing else is stored. Nothing is synced or sent anywhere.
+chrome.storage.local keeps the result of the last check: the unread count (with a mark when GitHub shows it as a lower limit such as "99+") and the time it was read, the status (with the HTTP error code or the reason when a check failed), the times of the last and next check and the number of failed tries. The badge is drawn from this when the service worker starts again. chrome.storage.session keeps the ids of open GitHub notifications tabs and of their windows until the browser closes. Nothing else is stored. Nothing is synced or sent anywhere.
 ```
 
 **Why the host permission `https://github.com/*`**
@@ -109,14 +110,15 @@ https://github.com/iamejaaz/alter-github-notifier/blob/main/PRIVACY.md
 
 ## Test instructions
 
+The field takes 500 characters. Leave Username and Password empty.
+
 ```
-No account from the developer is needed. Any GitHub account works.
-
-1. In the same browser profile, sign in to https://github.com with any GitHub account.
-2. Wait a few seconds. The toolbar icon shows the number of unread notifications in blue. No number means there are none unread.
-3. Click the icon. The notifications page opens.
-
-Signed out of GitHub, the icon shows "!" and a click opens the GitHub sign-in page.
+No test account is needed. Any GitHub account works. Use a normal window, not Incognito.
+1. Pin "Alter GitHub Notifier" from the puzzle menu. The number shows on that icon.
+2. If the icon shows "!", you are signed out. Click it and sign in to GitHub.
+3. Open https://github.com/notifications. About 2 seconds later the icon shows the unread count in blue.
+4. Nothing unread means no badge. The tooltip then says "No unread GitHub notifications".
+5. Click the icon. It goes to the notifications tab.
 ```
 
 ## Images
