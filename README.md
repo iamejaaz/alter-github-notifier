@@ -104,7 +104,7 @@ npm test
 
 `npm run test:live` loads the extension in a clean profile against the real GitHub, signed out, and expects the signed-out badge.
 
-`npm run icons` renders the icon PNGs from `assets/icon.svg`. `npm run preview` renders every badge state on light and dark toolbars.
+`npm run icons` renders the icon PNGs from `assets/icon.svg`. `npm run preview` renders every badge state on light and dark toolbars. `npm run store` renders the Chrome Web Store images into `store/`. The texts for the store are in [store/listing.md](store/listing.md).
 
 The release file is `alter-github-notifier.zip`, made with `git archive --format=zip -o ../alter-github-notifier.zip HEAD:extension`. Keep that name, because the Install link uses it.
 

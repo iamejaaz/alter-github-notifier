@@ -12,7 +12,8 @@
     "test:live": "node test/e2e/live.mjs",
     "fixtures": "node tools/make-fixtures.mjs",
     "icons": "node tools/make-icons.mjs",
-    "preview": "node tools/preview-badges.mjs"
+    "preview": "node tools/preview-badges.mjs",
+    "store": "node tools/make-store-images.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"
