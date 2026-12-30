@@ -38,7 +38,7 @@ Good to know:
 | `?` grey | The count is not known right now: GitHub asked to slow down, GitHub had an error, or its page could not be read. The tooltip says which. | Opens your notifications |
 | `…` grey | The first check after install is still running | Opens your notifications |
 
-The count is never shown as zero when it could not be read.
+Zero is never a guess. The badge goes away only when GitHub's page said that nothing is unread.
 
 If a notifications tab is already open, a click goes to that tab and reloads it. It does not open a second one.
 
@@ -82,7 +82,7 @@ It does not ask for the `tabs` permission, your browsing history or any other si
 ## Privacy
 
 - Its only network request is the one to `github.com/notifications` described above.
-- It stores the unread count, the result and times of the last check, and until the browser closes the ids of your open notifications tabs and of their windows. It never stores notification titles, repository names or addresses of pages you visit.
+- It stores the unread count, the result and times of the last check, and until the browser closes the ids of your open notifications tabs and of their windows. It never stores your username, notification titles, repository names or addresses of pages you visit.
 - It shares nothing. No data goes to the developer or to anyone else.
 - No analytics, no tracking, no remote code, no third party code. The extension is plain JavaScript with no build step.
 
