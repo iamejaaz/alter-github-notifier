@@ -6,12 +6,16 @@ There is nothing to set up: no token, no extra account, no server. It reads the 
 
 ## Install
 
-1. Clone this repository, or download it as a ZIP and unpack it. Put the folder where it can stay, because the browser runs the extension from it.
-2. Open `brave://extensions` (in Chrome: `chrome://extensions`).
-3. Turn on **Developer mode** (top right) and leave it on.
-4. Click **Load unpacked** and pick the `extension` folder of this repository.
-5. The icon shows on the toolbar. If it does not, click the puzzle icon and pin **Alter GitHub Notifier**.
-6. Turn off or remove any other GitHub notifier.
+1. Download [alter-github-notifier.zip](https://github.com/iamejaaz/alter-github-notifier/releases/latest/download/alter-github-notifier.zip). That link always gives the latest release.
+2. Unpack it. You get a folder named `alter-github-notifier`. If you get loose files instead, put them in a new folder with that name.
+3. Move the folder to a place where it can stay. The browser runs the extension from it.
+4. Open `brave://extensions` (in Chrome: `chrome://extensions`).
+5. Turn on **Developer mode** (top right) and leave it on.
+6. Click **Load unpacked** and pick the `alter-github-notifier` folder, the one with `manifest.json` in it.
+7. The icon shows on the toolbar. If it does not, click the puzzle icon and pin **Alter GitHub Notifier**.
+8. Turn off or remove any other GitHub notifier.
+
+To run it from a clone of this repository instead, pick the clone's `extension` folder in step 6.
 
 If you are signed in to GitHub in this browser, the count shows within a few seconds. If you are not, the badge shows `!`. Click it, sign in, and the count shows.
 
@@ -19,7 +23,7 @@ Good to know:
 
 - Keep Developer mode on. Chrome turns off extensions loaded this way while Developer mode is off, and Brave may do the same. If that happens, turn Developer mode on again. Do not click **Remove**.
 - Do not move or delete the folder while the extension is loaded. To move it: click **Remove** on its card, move the folder, then **Load unpacked** from the new place.
-- To update a clone: `git pull`, then click the reload arrow on the extension's card. To update a ZIP download: replace the old folder with the new one, same name and place, then click the reload arrow.
+- To update: download the new `alter-github-notifier.zip` from the [releases page](https://github.com/iamejaaz/alter-github-notifier/releases), unpack it, and replace the old folder with the new one, same name and place. Then click the reload arrow on the extension's card. With a clone: `git pull`, then the reload arrow.
 - To remove: click **Remove** on the card. That also deletes what the extension stored.
 
 ## What the icon shows
