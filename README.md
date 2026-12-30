@@ -83,7 +83,10 @@ It does not ask for the `tabs` permission, your browsing history or any other si
 
 - Its only network request is the one to `github.com/notifications` described above.
 - It stores the unread count, the result and times of the last check, and until the browser closes the ids of your open notifications tabs and of their windows. It never stores notification titles, repository names or addresses of pages you visit.
+- It shares nothing. No data goes to the developer or to anyone else.
 - No analytics, no tracking, no remote code, no third party code. The extension is plain JavaScript with no build step.
+
+The full text is in the [privacy policy](PRIVACY.md).
 
 ## Development
 
